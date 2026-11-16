@@ -1,0 +1,149 @@
+from datetime import date
+from unittest import mock
+
+import requests
+from django.test import SimpleTestCase
+
+from prices import hira
+
+
+def item_xml(ykiho='Y1', name='가나병원', min_prc=200000, max_prc=200000, url='https://example-hospital.kr'):
+    return (
+        f'<item><adtFrDd>20260903</adtFrDd><clCd>21</clCd><clCdNm>병원</clCdNm>'
+        f'<maxPrc>{max_prc}</maxPrc><minPrc>{min_prc}</minPrc>'
+        f'<sgguCd>110001</sgguCd><sgguCdNm>강남구</sgguCdNm>'
+        f'<sidoCd>110000</sidoCd><sidoCdNm>서울</sidoCdNm>'
+        f'<urlAddr>{url}</urlAddr><yadmNm>{name}</yadmNm><ykiho>{ykiho}</ykiho></item>'
+    )
+
+
+def page_xml(items, total):
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?><response>'
+        '<header><resultCode>00</resultCode><resultMsg>NORMAL SERVICE.</resultMsg></header>'
+        f'<body><items>{"".join(items)}</items><totalCount>{total}</totalCount></body></response>'
+    )
+
+
+def response(text, status=200):
+    return mock.Mock(status_code=status, text=text)
+
+
+class CleanHomepageTests(SimpleTestCase):
+    def test_keeps_normal_address(self):
+        self.assertEqual(hira.clean_homepage(' https://www.example.kr/a '), 'https://www.example.kr/a')
+
+    def test_adds_scheme_when_missing(self):
+        self.assertEqual(hira.clean_homepage('www.example.kr'), 'http://www.example.kr')
+
+    def test_empty_values_become_blank(self):
+        self.assertEqual(hira.clean_homepage(''), '')
+        self.assertEqual(hira.clean_homepage(None), '')
+
+    def test_hira_addresses_become_blank(self):
+        self.assertEqual(hira.clean_homepage('https://www.hira.or.kr'), '')
+        self.assertEqual(hira.clean_homepage('https://biz.hira.or.kr/index.do'), '')
+
+    def test_similar_looking_host_is_kept(self):
+        self.assertEqual(hira.clean_homepage('https://nothira.or.kr'), 'https://nothira.or.kr')
+
+    def test_unusable_values_become_blank(self):
+        self.assertEqual(hira.clean_homepage('없음'), '')
+        self.assertEqual(hira.clean_homepage('javascript:alert(1)'), '')
+
+
+class ParsePageTests(SimpleTestCase):
+    def test_parses_rows_and_total(self):
+        rows, total = hira.parse_page(page_xml([item_xml(min_prc=160000, max_prc=180000)], total=7))
+        self.assertEqual(total, 7)
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual((row.ykiho, row.name, row.cl_cd, row.sggu_cd), ('Y1', '가나병원', '21', '110001'))
+        self.assertEqual((row.min_price, row.max_price), (160000, 180000))
+        self.assertEqual(row.effective_from, date(2026, 9, 3))
+        self.assertEqual(row.homepage, 'https://example-hospital.kr')
+
+    def test_empty_result(self):
+        xml = (
+            '<response><header><resultCode>00</resultCode></header>'
+            '<body><items/><totalCount>0</totalCount></body></response>'
+        )
+        self.assertEqual(hira.parse_page(xml), ([], 0))
+
+    def test_error_result_code_raises(self):
+        xml = '<response><header><resultCode>99</resultCode><resultMsg>ERR</resultMsg></header></response>'
+        with self.assertRaisesMessage(hira.HiraError, 'resultCode=99'):
+            hira.parse_page(xml)
+
+    def test_gateway_error_raises(self):
+        xml = (
+            '<OpenAPI_ServiceResponse><cmmMsgHeader><errMsg>SERVICE ERROR</errMsg>'
+            '<returnAuthMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</returnAuthMsg>'
+            '</cmmMsgHeader></OpenAPI_ServiceResponse>'
+        )
+        with self.assertRaisesMessage(hira.HiraError, 'SERVICE_KEY_IS_NOT_REGISTERED_ERROR'):
+            hira.parse_page(xml)
+
+    def test_non_xml_raises(self):
+        with self.assertRaises(hira.HiraError):
+            hira.parse_page('<html>점검 중')
+
+
+class FetchItemPricesTests(SimpleTestCase):
+    def setUp(self):
+        patcher = mock.patch('prices.hira.time.sleep')
+        self.sleep = patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_reads_every_page(self):
+        session = mock.Mock()
+        with mock.patch.object(hira, 'PAGE_SIZE', 2):
+            session.get.side_effect = [
+                response(page_xml([item_xml('A'), item_xml('B')], total=3)),
+                response(page_xml([item_xml('C')], total=3)),
+            ]
+            rows = hira.fetch_item_prices('key', '3Z5200303', '110000', session=session)
+
+        self.assertEqual([r.ykiho for r in rows], ['A', 'B', 'C'])
+        pages = [call.kwargs['params']['pageNo'] for call in session.get.call_args_list]
+        self.assertEqual(pages, [1, 2])
+        params = session.get.call_args_list[0].kwargs['params']
+        self.assertEqual((params['itemCd'], params['sidoCd']), ('3Z5200303', '110000'))
+
+    def test_incomplete_result_raises(self):
+        session = mock.Mock()
+        session.get.side_effect = [
+            response(page_xml([item_xml('A')], total=3)),
+            response(page_xml([], total=3)),
+        ]
+        with mock.patch.object(hira, 'PAGE_SIZE', 1):
+            with self.assertRaisesMessage(hira.HiraError, '3건 중 1건'):
+                hira.fetch_item_prices('key', 'X', '110000', session=session)
+
+    def test_retries_server_error_then_succeeds(self):
+        session = mock.Mock()
+        session.get.side_effect = [response('', status=502), response(page_xml([item_xml('A')], total=1))]
+        rows = hira.fetch_item_prices('key', 'X', '110000', session=session)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(session.get.call_count, 2)
+
+    def test_does_not_retry_auth_error(self):
+        session = mock.Mock()
+        session.get.return_value = response('', status=403)
+        with self.assertRaisesMessage(hira.HiraError, 'HTTP 403'):
+            hira.fetch_item_prices('key', 'X', '110000', session=session)
+        self.assertEqual(session.get.call_count, 1)
+
+    def test_network_error_message_hides_service_key(self):
+        session = mock.Mock()
+        session.get.side_effect = requests.ConnectionError('https://apis.data.go.kr/?ServiceKey=SECRET-KEY')
+        with self.assertRaises(hira.HiraError) as caught:
+            hira.fetch_item_prices('SECRET-KEY', 'X', '110000', session=session)
+        self.assertNotIn('SECRET-KEY', str(caught.exception))
+        self.assertEqual(session.get.call_count, hira.MAX_ATTEMPTS)
+
+    def test_missing_key_raises_without_calling(self):
+        session = mock.Mock()
+        with self.assertRaises(hira.HiraError):
+            hira.fetch_item_prices('', 'X', '110000', session=session)
+        session.get.assert_not_called()

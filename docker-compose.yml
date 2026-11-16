@@ -1,0 +1,20 @@
+# 로컬 개발용 PostgreSQL. 계정 값은 로컬 전용이며 배포 환경에서는 쓰지 않는다.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: minidak
+      POSTGRES_USER: minidak
+      POSTGRES_PASSWORD: minidak
+    ports:
+      - "5432:5432"
+    volumes:
+      - minidak_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U minidak -d minidak"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  minidak_pgdata:
