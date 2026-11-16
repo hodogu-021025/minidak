@@ -9,7 +9,7 @@ from rest_framework.test import APITestCase
 from prices.models import Event, Hospital, Item, Price
 
 FETCHED = datetime(2026, 11, 16, 6, 0, tzinfo=UTC)
-GANGNAM, SEOCHO = '110001', '110023'
+GANGNAM, SEOCHO = '110001', '110021'
 SHINGRIX_JSON = {'code': '3Z5200303', 'name': '싱그릭스주', 'category': '대상포진', 'doses': 2}
 
 
