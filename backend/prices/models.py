@@ -1,5 +1,3 @@
-import uuid
-
 from django.db import models
 
 
@@ -81,6 +79,9 @@ class PriceHistory(models.Model):
         verbose_name = verbose_name_plural = '가격 이력'
         indexes = [models.Index(fields=['hospital', 'item', 'recorded_at'])]
 
+    def __str__(self):
+        return f'{self.hospital} / {self.item}: {self.min_price} ({self.recorded_at:%Y-%m-%d})'
+
 
 class Event(models.Model):
     """이용 기록. 개인을 식별할 값은 저장하지 않는다."""
@@ -93,7 +94,8 @@ class Event(models.Model):
         CLICK_HOMEPAGE = 'click_homepage', '홈페이지 클릭'
 
     # 브라우저에 저장하는 무작위 값. 같은 방문자의 조회와 클릭을 묶는 데만 쓴다.
-    visitor_id = models.UUIDField('익명 방문 ID', default=uuid.uuid4, db_index=True)
+    # 기본값을 두지 않는다. 빠졌을 때 새 값이 자동으로 생기면 방문자 단위 집계가 조용히 틀어진다.
+    visitor_id = models.UUIDField('익명 방문 ID', db_index=True)
     kind = models.CharField('종류', max_length=20, choices=Kind.choices)
     item = models.ForeignKey(Item, null=True, blank=True, on_delete=models.SET_NULL)
     sggu_cd = models.CharField('시군구코드', max_length=6, blank=True)
@@ -105,3 +107,6 @@ class Event(models.Model):
     class Meta:
         verbose_name = verbose_name_plural = '이용 기록'
         indexes = [models.Index(fields=['kind', 'created_at'])]
+
+    def __str__(self):
+        return f'{self.get_kind_display()} ({self.created_at:%Y-%m-%d %H:%M})'

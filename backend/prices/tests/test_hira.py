@@ -51,6 +51,11 @@ class CleanHomepageTests(SimpleTestCase):
         self.assertEqual(hira.clean_homepage('없음'), '')
         self.assertEqual(hira.clean_homepage('javascript:alert(1)'), '')
 
+    def test_address_longer_than_column_becomes_blank(self):
+        fits = 'https://example.kr/' + 'a' * (hira.MAX_HOMEPAGE_LENGTH - len('https://example.kr/'))
+        self.assertEqual(hira.clean_homepage(fits), fits)
+        self.assertEqual(hira.clean_homepage(fits + 'a'), '')
+
 
 class ParsePageTests(SimpleTestCase):
     def test_parses_rows_and_total(self):
@@ -88,6 +93,15 @@ class ParsePageTests(SimpleTestCase):
         with self.assertRaises(hira.HiraError):
             hira.parse_page('<html>점검 중')
 
+    def test_unreadable_price_raises(self):
+        with self.assertRaises(hira.HiraError):
+            hira.parse_page(page_xml([item_xml(min_prc='문의')], total=1))
+
+    def test_unreadable_date_raises(self):
+        xml = page_xml([item_xml()], total=1).replace('20260903', '2026-09')
+        with self.assertRaises(hira.HiraError):
+            hira.parse_page(xml)
+
 
 class FetchItemPricesTests(SimpleTestCase):
     def setUp(self):
@@ -116,9 +130,11 @@ class FetchItemPricesTests(SimpleTestCase):
             response(page_xml([item_xml('A')], total=3)),
             response(page_xml([], total=3)),
         ]
-        with mock.patch.object(hira, 'PAGE_SIZE', 1):
-            with self.assertRaisesMessage(hira.HiraError, '3건 중 1건'):
-                hira.fetch_item_prices('key', 'X', '110000', session=session)
+        with (
+            mock.patch.object(hira, 'PAGE_SIZE', 1),
+            self.assertRaisesMessage(hira.HiraError, '3건 중 1건'),
+        ):
+            hira.fetch_item_prices('key', 'X', '110000', session=session)
 
     def test_retries_server_error_then_succeeds(self):
         session = mock.Mock()

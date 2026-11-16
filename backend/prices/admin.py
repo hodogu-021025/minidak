@@ -19,6 +19,7 @@ class ItemAdmin(admin.ModelAdmin):
 class PriceAdmin(admin.ModelAdmin):
     list_display = ['hospital', 'item', 'min_price', 'max_price', 'effective_from', 'fetched_at']
     list_filter = ['item']
+    list_select_related = ['hospital', 'item']
     search_fields = ['hospital__name']
 
 
@@ -26,9 +27,11 @@ class PriceAdmin(admin.ModelAdmin):
 class PriceHistoryAdmin(admin.ModelAdmin):
     list_display = ['hospital', 'item', 'min_price', 'max_price', 'effective_from', 'recorded_at']
     list_filter = ['item']
+    list_select_related = ['hospital', 'item']
 
 
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
     list_display = ['created_at', 'kind', 'item', 'sggu_cd', 'hospital', 'source', 'experiment_group']
     list_filter = ['kind', 'source', 'experiment_group']
+    list_select_related = ['item', 'hospital']

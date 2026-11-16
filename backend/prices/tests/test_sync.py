@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from io import StringIO
 from unittest import mock
 
@@ -11,8 +11,8 @@ from prices.models import Hospital, Item, Price, PriceHistory
 from prices.sync import apply_item_prices
 
 SEOUL = '110000'
-NOW = datetime(2026, 11, 16, 9, 0, tzinfo=timezone.utc)
-LATER = datetime(2026, 11, 17, 9, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 16, 9, 0, tzinfo=UTC)
+LATER = datetime(2026, 11, 17, 9, 0, tzinfo=UTC)
 
 
 def row(ykiho='Y1', price=200000, max_price=None, effective=date(2026, 9, 3), sido_cd=SEOUL, **extra):
@@ -128,9 +128,11 @@ class SyncPricesCommandTests(TestCase):
                 raise HiraError('3건 중 1건만 받음')
             return [row('B', 150000)]
 
-        with mock.patch('prices.management.commands.sync_prices.fetch_item_prices', side_effect=fetch):
-            with self.assertRaisesMessage(CommandError, '3Z5200303'):
-                self.run_command()
+        with (
+            mock.patch('prices.management.commands.sync_prices.fetch_item_prices', side_effect=fetch),
+            self.assertRaisesMessage(CommandError, '3Z5200303'),
+        ):
+            self.run_command()
 
         self.assertEqual(Price.objects.get(item=target).min_price, 160000)
         self.assertEqual(PriceHistory.objects.count(), 0)

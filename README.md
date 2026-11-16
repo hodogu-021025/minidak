@@ -9,6 +9,24 @@
 - 백엔드: DB 모델, 가격 수집 명령, 테스트
 - 프론트엔드: 아직 없음
 
+## 구조
+
+```
+minidak/
+  docker-compose.yml        로컬 개발용 PostgreSQL
+  backend/
+    config/                 Django 설정
+    prices/
+      models.py             병원, 항목, 가격, 가격 이력, 이용 기록
+      hira.py               심평원 API 호출과 응답 정리 (DB를 모른다)
+      sync.py               받아온 가격을 DB에 반영 (API를 모른다)
+      management/commands/
+        sync_prices.py      위 둘을 이어 주는 수집 명령
+      tests/
+```
+
+API 호출과 DB 반영을 나눠 둔 것은 각각을 따로 테스트하기 위해서다. `hira.py`는 네트워크 없이 가짜 응답으로, `sync.py`는 API 없이 만든 행으로 검증한다.
+
 ## 로컬 실행
 
 Python 3.14, Docker가 필요하다.

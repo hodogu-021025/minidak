@@ -1,0 +1,2 @@
+# 줄바꿈을 LF로 통일한다. Windows에서 작업해도 Linux 배포 환경과 같은 파일이 된다.
+* text=auto eol=lf

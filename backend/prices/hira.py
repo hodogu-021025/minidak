@@ -21,6 +21,8 @@ MAX_ATTEMPTS = 3
 
 # 병원 홈페이지 대신 심평원 주소가 들어 있는 경우가 있어 걸러낸다.
 UNUSABLE_HOMEPAGE_HOSTS = ('hira.or.kr',)
+# Hospital.homepage 컬럼 길이. 넘는 주소를 그대로 저장하려 하면 수집 전체가 실패한다.
+MAX_HOMEPAGE_LENGTH = 500
 
 
 class HiraError(Exception):
@@ -50,6 +52,8 @@ def clean_homepage(raw):
         return ''
     if '://' not in url:
         url = 'http://' + url
+    if len(url) > MAX_HOMEPAGE_LENGTH:
+        return ''
     parts = urlsplit(url)
     host = (parts.hostname or '').lower()
     if parts.scheme not in ('http', 'https') or '.' not in host:
@@ -77,7 +81,11 @@ def parse_page(xml_text):
         raise HiraError(f'API 오류: resultCode={result_code} {message}')
 
     total = int(root.findtext('body/totalCount') or 0)
-    rows = [_parse_item(item) for item in root.iterfind('body/items/item')]
+    try:
+        rows = [_parse_item(item) for item in root.iterfind('body/items/item')]
+    except ValueError as exc:
+        # 가격이나 날짜가 예상한 형식이 아닌 행이 있으면 그 항목 전체를 실패로 처리한다.
+        raise HiraError(f'응답 값을 해석할 수 없음: {exc}') from None
     return rows, total
 
 
