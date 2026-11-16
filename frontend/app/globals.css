@@ -1,25 +1,254 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+  디자인 토큰. design-taste-frontend 스킬의 배정 결과를 따른다.
+  - 팔레트 white-navy-tab: 흰 바탕, 남색 글자, 주황 강조 (병원 안내판의 색 구성)
+  - 글꼴 onest: 숫자와 영문은 Onest, 한글은 Noto Sans KR
+  - 모서리 soft: 8 / 12 / 20
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  /* 한글이 들어간 기본 글꼴. 외부 글꼴을 내려받지 않아 첫 화면이 빠르다. */
-  --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
-    "Noto Sans KR", system-ui, sans-serif;
+  화면의 90% 이상은 흰색과 남색만 쓴다. 주황은 한 화면의 주 버튼 하나와 작은 표시에만 쓴다.
+  주황은 흰 바탕에서 명도 대비가 낮아(약 2.2:1) 글자, 링크, 초점 테두리에는 쓰지 않는다.
+*/
+@theme {
+  --color-bg: #ffffff;
+  --color-surface: #f4f4f2;
+  --color-ink: #1f2b4d;
+  --color-muted: #646b81;
+  --color-accent: #f7941d;
+  --color-accent-ink: #1f2b4d;
+  /* 선은 글자색을 옅게 쓴다. 별도의 회색을 두지 않는다. */
+  --color-line: color-mix(in oklab, #1f2b4d 14%, transparent);
+  --color-line-strong: color-mix(in oklab, #1f2b4d 32%, transparent);
+
+  --font-sans: var(--font-onest), var(--font-noto-kr), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  /* 움직임: 들어올 때 150ms, 나갈 때 120ms, 누를 때 90ms */
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 html {
-  /* 시니어 대상: 본문 기본 18px */
+  /* 시니어 대상: 본문 기본 18px. rem 단위가 모두 이 값을 따른다. */
   font-size: 18px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-bg);
+  color: var(--color-ink);
   font-family: var(--font-sans);
+  line-height: 1.6;
+  /* 한글은 단어 중간에서 줄이 바뀌지 않게 한다. */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 초점 표시: 남색 2px, 요소에서 2px 띄움. 움직이지 않고 바로 나타난다. */
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* 좌우 여백이 같은 하나의 본문 폭. 머리말, 본문, 꼬리말이 모두 이 폭을 쓴다. */
+  .wrap {
+    width: min(100% - 2 * var(--gut), 1280px);
+    margin-inline: auto;
+    --gut: 24px;
+  }
+  @media (min-width: 640px) {
+    .wrap {
+      --gut: 48px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .wrap {
+      --gut: 80px;
+    }
+  }
+
+  /* 본문으로 건너뛰기: 평소에는 보이지 않다가 Tab으로 처음 닿으면 로고 자리에 나타난다. */
+  .skip-link {
+    position: absolute;
+    left: var(--gut, 24px);
+    top: 8px;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: var(--radius-sm);
+    background: var(--color-ink);
+    color: var(--color-bg);
+    font-weight: 500;
+    transform: translateY(-200%);
+  }
+  .skip-link:focus-visible {
+    transform: none;
+  }
+
+  /* 버튼: 한 가지 모양. 주 버튼(채움)은 한 화면에 하나만 쓴다. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 24px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      background-color 120ms var(--ease-ui),
+      border-color 120ms var(--ease-ui),
+      transform 120ms var(--ease-ui);
+  }
+  .btn-primary {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .btn-secondary {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    border-color: var(--color-line-strong);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover {
+      transform: translateY(-1px);
+      transition-duration: 150ms;
+    }
+    .btn-primary:hover {
+      background: color-mix(in oklab, var(--color-accent) 86%, var(--color-ink));
+    }
+    .btn-secondary:hover {
+      background: color-mix(in oklab, var(--color-bg) 94%, var(--color-ink));
+      border-color: color-mix(in oklab, var(--color-ink) 45%, transparent);
+    }
+  }
+  .btn:active {
+    transform: translateY(1px) scale(0.985);
+    transition-duration: 90ms;
+  }
+
+  /* 링크: 한 가지 모양. 옅은 밑줄이 있다가 올리면 진해진다. */
+  .link {
+    font-weight: 500;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 120ms var(--ease-ui);
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+    transition-duration: 150ms;
+  }
+
+  /* 고르는 칸(백신, 종별): 고른 것은 남색 채움, 나머지는 테두리만. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      background-color 120ms var(--ease-ui),
+      border-color 120ms var(--ease-ui),
+      color 120ms var(--ease-ui);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .chip:hover {
+      background: var(--color-surface);
+      border-color: color-mix(in oklab, var(--color-ink) 45%, transparent);
+      transition-duration: 150ms;
+    }
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-current="page"] {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-bg);
+  }
+
+  /* 접었다 펴는 목록(<details>). 기본 세모 표시 대신 방향이 바뀌는 화살표를 쓴다. */
+  .disclosure > summary {
+    list-style: none;
+  }
+  .disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  .disclosure > summary::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .disclosure[open] > summary::after {
+    margin-top: 4px;
+    transform: rotate(225deg);
+  }
+
+  /* 병원 목록의 한 줄. 줄 전체가 링크이고, 줄마다 아래에 선 하나로 닫는다. */
+  .row-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 16px;
+    align-items: start;
+    padding: 16px 0;
+    /* 줄은 본문의 좌우 선 안에 둔다. 올렸을 때의 바탕만 그림자로 양옆 12px씩 넓힌다. */
+    transition:
+      background-color 120ms var(--ease-ui),
+      box-shadow 120ms var(--ease-ui);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .row-link:hover {
+      background: var(--color-surface);
+      box-shadow:
+        -12px 0 0 var(--color-surface),
+        12px 0 0 var(--color-surface);
+      transition-duration: 150ms;
+    }
+    .row-link:hover .row-name {
+      text-decoration-color: currentColor;
+    }
+  }
+  .row-link:active {
+    --pressed: color-mix(in oklab, var(--color-surface) 90%, var(--color-ink));
+    background: var(--pressed);
+    box-shadow:
+      -12px 0 0 var(--pressed),
+      12px 0 0 var(--pressed);
+    transition-duration: 90ms;
+  }
+  .row-name {
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 120ms var(--ease-ui);
+  }
+}
+
+/* 움직임을 줄이도록 설정한 사용자에게는 색만 바꾸고 움직이지 않는다. */
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn:hover,
+  .btn:active {
+    transform: none;
+  }
 }

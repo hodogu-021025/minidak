@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  dosePriceLines,
   formatDay,
   formatDosePrice,
   formatFetchedDate,
@@ -37,6 +38,15 @@ describe('접종 횟수를 반영한 가격', () => {
 
   it('범위가 있으면 1회 가격과 총 비용 모두 범위로 쓴다', () => {
     expect(formatDosePrice(doubleRange, 2)).toBe('1회 200,000~250,000원 · 2회 총 400,000~500,000원')
+  })
+
+  it('두 줄로 나눠 쓸 때: 1회 접종은 총 비용 줄이 없다', () => {
+    expect(dosePriceLines(single, 1)).toEqual({ perDose: '150,000원', total: null })
+    expect(dosePriceLines(double, 2)).toEqual({ perDose: '250,000원', total: '2회 총 500,000원' })
+    expect(dosePriceLines(doubleRange, 2)).toEqual({
+      perDose: '200,000~250,000원',
+      total: '2회 총 400,000~500,000원',
+    })
   })
 
   it('총 비용은 직접 계산하지 않고 백엔드 값을 쓴다', () => {

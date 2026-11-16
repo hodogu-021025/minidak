@@ -9,6 +9,11 @@ export function serverApiBaseUrl(): string {
   return trimSlash(process.env.API_BASE_URL || 'http://127.0.0.1:8000')
 }
 
+/** 사이트의 공개 주소. 대표 주소(canonical)와 공유 미리보기의 기준이 된다. */
+export function siteUrl(): string {
+  return trimSlash(process.env.SITE_URL || 'http://localhost:3000')
+}
+
 function trimSlash(url: string): string {
   return url.replace(/\/+$/, '')
 }

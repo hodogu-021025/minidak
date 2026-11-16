@@ -12,16 +12,12 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
   }, [error])
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 py-10">
-      <h1 className="text-2xl font-bold">가격 정보를 불러오지 못했습니다</h1>
-      <p className="mt-3 text-lg">잠시 후 다시 시도해 주세요.</p>
-      <button
-        type="button"
-        onClick={() => retry()}
-        className="mt-6 min-h-12 rounded-lg bg-foreground px-6 text-lg font-semibold text-background"
-      >
+    <div className="wrap py-10 lg:py-14">
+      <h1 className="text-3xl font-normal tracking-tight sm:text-4xl">가격 정보를 불러오지 못했습니다</h1>
+      <p className="mt-4 text-lg">잠시 후 다시 시도해 주세요.</p>
+      <button type="button" onClick={() => retry()} className="btn btn-primary mt-6">
         다시 시도
       </button>
-    </main>
+    </div>
   )
 }

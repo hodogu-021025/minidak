@@ -1,10 +1,18 @@
 import type { Metadata } from 'next'
+import { Noto_Sans_KR, Onest } from 'next/font/google'
+import Link from 'next/link'
 
-import { SITE_NAME } from '@/lib/config'
+import { SITE_NAME, siteUrl } from '@/lib/config'
 
 import './globals.css'
 
+// 숫자와 영문은 Onest, 한글은 Noto Sans KR이 맡는다 (globals.css의 --font-sans).
+const onest = Onest({ subsets: ['latin'], variable: '--font-onest', display: 'swap' })
+// 한글 글꼴은 글자 묶음별로 나뉘어 있어 화면에 쓰인 글자의 묶음만 내려받는다. 미리 받지 않는다.
+const notoSansKr = Noto_Sans_KR({ subsets: ['latin'], variable: '--font-noto-kr', display: 'swap', preload: false })
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: {
     default: `${SITE_NAME} - 서울 예방접종 가격 비교`,
     template: `%s | ${SITE_NAME}`,
@@ -14,8 +22,33 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="ko" className="h-full antialiased">
-      <body className="flex min-h-full flex-col">{children}</body>
+    <html lang="ko" className={`${onest.variable} ${notoSansKr.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        <header className="relative border-b border-line">
+          <div className="wrap flex min-h-16 items-center justify-between gap-4">
+            <a href="#main" className="skip-link">
+              본문으로 건너뛰기
+            </a>
+            <Link href="/" className="flex min-h-12 items-center gap-2 text-xl font-medium tracking-tight">
+              <span aria-hidden="true" className="size-2.5 rounded-full bg-accent" />
+              {SITE_NAME}
+            </Link>
+            <Link href="/" className="link flex min-h-12 items-center">
+              백신·구 다시 고르기
+            </Link>
+          </div>
+        </header>
+        <main id="main" className="flex-1">
+          {children}
+        </main>
+        <footer className="border-t border-line">
+          <div className="wrap py-8 text-sm text-muted">
+            <p>
+              가격 출처: 건강보험심사평가원 비급여 진료비 정보 (공공데이터포털, 공공누리 제1유형)
+            </p>
+          </div>
+        </footer>
+      </body>
     </html>
   )
 }

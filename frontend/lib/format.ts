@@ -21,15 +21,24 @@ type Amount = {
 }
 
 /**
- * 접종 횟수를 반영한 가격 문구. 총 비용은 백엔드가 계산한 값을 그대로 쓴다.
+ * 가격을 두 줄로 나눠 쓸 때의 문구. 총 비용은 백엔드가 계산한 값을 그대로 쓴다.
+ * - perDose: 1회 가격 ('250,000원', 범위면 '200,000~250,000원')
+ * - total: 여러 번 맞는 백신의 총 비용 ('2회 총 500,000원'). 1회 접종 백신은 null.
+ */
+export function dosePriceLines(amount: Amount, doses: number): { perDose: string; total: string | null } {
+  const perDose = formatWonRange(amount.min_price, amount.max_price)
+  if (doses <= 1) return { perDose, total: null }
+  return { perDose, total: `${doses}회 총 ${formatWonRange(amount.total_min_price, amount.total_max_price)}` }
+}
+
+/**
+ * 접종 횟수를 반영한 가격을 한 줄로 쓴 문구.
  * - 1회 접종: '1회 접종 150,000원'
  * - 2회 접종: '1회 250,000원 · 2회 총 500,000원'
  */
 export function formatDosePrice(amount: Amount, doses: number): string {
-  const perDose = formatWonRange(amount.min_price, amount.max_price)
-  if (doses <= 1) return `1회 접종 ${perDose}`
-  const total = formatWonRange(amount.total_min_price, amount.total_max_price)
-  return `1회 ${perDose} · ${doses}회 총 ${total}`
+  const { perDose, total } = dosePriceLines(amount, doses)
+  return total === null ? `1회 접종 ${perDose}` : `1회 ${perDose} · ${total}`
 }
 
 const seoulDateParts = new Intl.DateTimeFormat('en-CA', {
