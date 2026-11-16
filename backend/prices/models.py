@@ -27,6 +27,18 @@ class Hospital(models.Model):
     def __str__(self):
         return self.name
 
+    @property
+    def has_homepage(self):
+        return bool(self.homepage)
+
+    @property
+    def has_phone(self):
+        return bool(self.phone)
+
+    @property
+    def has_location(self):
+        return self.lat is not None and self.lng is not None
+
 
 class Item(models.Model):
     """가격을 비교할 비급여 항목(백신)."""
@@ -42,6 +54,10 @@ class Item(models.Model):
 
     def __str__(self):
         return self.name
+
+    def total_price(self, per_dose):
+        """1회 가격으로 예상 총 비용을 구한다. 총 비용 계산은 이 메서드 한 곳에서만 한다."""
+        return per_dose * self.doses
 
 
 class Price(models.Model):

@@ -22,6 +22,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
 
+def env_list(name):
+    """쉼표로 구분한 환경 변수를 목록으로 읽는다. 값 앞뒤 공백과 빈 값은 버린다."""
+    return [value.strip() for value in os.environ.get(name, '').split(',') if value.strip()]
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
@@ -30,7 +35,7 @@ SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
 
 DEBUG = os.environ.get('DJANGO_DEBUG', '0') == '1'
 
-ALLOWED_HOSTS = [h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h]
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS')
 
 # 공공데이터포털 인증키 (심평원 비급여진료비정보조회서비스)
 HIRA_SERVICE_KEY = os.environ.get('HIRA_SERVICE_KEY', '')
@@ -45,12 +50,15 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'corsheaders',
     'rest_framework',
     'prices',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # 응답 헤더를 붙여야 하므로 CommonMiddleware보다 앞에 둔다.
+    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -122,6 +130,38 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+
+
+# 캐시: 호출 제한 횟수를 세는 데만 쓴다. 프로세스 메모리에만 있고 DB에 남지 않는다.
+# 기본 한도(300개)를 넘으면 일부 IP의 횟수가 지워져 제한이 느슨해지므로 한도를 올린다.
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'OPTIONS': {'MAX_ENTRIES': 10000},
+    },
+}
+
+
+# API
+REST_FRAMEWORK = {
+    # 로그인 기능이 없는 공개 API다.
+    'DEFAULT_AUTHENTICATION_CLASSES': [],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.AllowAny'],
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer']
+    + (['rest_framework.renderers.BrowsableAPIRenderer'] if DEBUG else []),
+    # 호출 제한은 이용 기록 API에만 건다. 조회 API는 Next.js가 페이지를 만들 때
+    # 같은 IP에서 연달아 부르므로 제한하면 빌드가 실패한다.
+    'DEFAULT_THROTTLE_RATES': {'events': '60/min'},
+    # 앞단 프록시 개수. 반드시 정수로 둔다. 비워 두면 DRF가 X-Forwarded-For 전체를 믿어서
+    # 헤더를 바꿔 보내는 것만으로 호출 제한을 피할 수 있다. 0이면 헤더를 무시한다.
+    # 배포 후 실제 X-Forwarded-For의 IP 개수를 확인해 정한다.
+    'NUM_PROXIES': int(os.environ.get('DJANGO_NUM_PROXIES', '0')),
+}
+
+
+# CORS: 이용 기록은 브라우저가 백엔드를 직접 부르므로 프론트 도메인을 허용해야 한다.
+CORS_ALLOWED_ORIGINS = env_list('DJANGO_CORS_ALLOWED_ORIGINS')
+CORS_URLS_REGEX = r'^/api/.*$'
 
 
 # Email
