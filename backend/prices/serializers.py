@@ -118,6 +118,8 @@ class EventSerializer(serializers.ModelSerializer):
         Event.Kind.CLICK_HOMEPAGE,
     }
 
+    # 조회 API와 달리 비활성 백신과 가격이 사라진 병원도 받는다. 캐시된 화면이나 이미 열어 둔
+    # 탭에서 늦게 도착하는 기록을 잃지 않기 위해서다. 조회 조건과 맞추려고 바꾸지 않는다.
     item = serializers.SlugRelatedField(
         slug_field='code', queryset=Item.objects.all(), required=False, allow_null=True
     )

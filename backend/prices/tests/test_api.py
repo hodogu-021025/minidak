@@ -312,6 +312,14 @@ class EventCreateTests(ApiTestBase):
                 self.assertEqual(self.post(**data).status_code, 400)
         self.assertEqual(Event.objects.count(), 0)
 
+    def test_inactive_item_event_is_still_recorded(self):
+        # 조회 API에서는 숨기는 비활성 백신도 기록은 받는다 (serializers.EventSerializer 주석 참고).
+        self.shingrix.is_active = False
+        self.shingrix.save()
+
+        self.assertEqual(self.post(item='3Z5200303').status_code, 204)
+        self.assertEqual(Event.objects.get().item, self.shingrix)
+
     def test_get_is_not_allowed(self):
         self.assertEqual(self.client.get('/api/events/').status_code, 405)
 
