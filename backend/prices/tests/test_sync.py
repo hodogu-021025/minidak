@@ -8,7 +8,7 @@ from django.test import TestCase
 
 from prices.hira import HiraError, PriceRow
 from prices.models import Hospital, Item, Price, PriceHistory
-from prices.sync import apply_item_prices
+from prices.sync import apply_item_prices, merge_duplicate_rows
 
 SEOUL = '110000'
 NOW = datetime(2026, 11, 16, 9, 0, tzinfo=UTC)
@@ -70,6 +70,7 @@ class ApplyItemPricesTests(TestCase):
         history = PriceHistory.objects.get()
         self.assertEqual((history.min_price, history.effective_from), (160000, date(2026, 9, 3)))
         self.assertEqual(history.hospital.ykiho, 'A')
+        self.assertEqual(history.reason, PriceHistory.Reason.CHANGED)
 
     def test_hospital_missing_from_list_is_removed_with_history(self):
         apply_item_prices(self.item, [row('A', 160000), row('B', 250000)], SEOUL, NOW)
@@ -77,7 +78,8 @@ class ApplyItemPricesTests(TestCase):
 
         self.assertEqual(stats.removed, 1)
         self.assertEqual(list(Price.objects.values_list('hospital__ykiho', flat=True)), ['A'])
-        self.assertEqual(PriceHistory.objects.get().min_price, 250000)
+        history = PriceHistory.objects.get()
+        self.assertEqual((history.min_price, history.reason), (250000, PriceHistory.Reason.REMOVED))
         # 병원 자체는 다른 항목 가격이 있을 수 있으므로 남겨 둔다.
         self.assertTrue(Hospital.objects.filter(ykiho='B').exists())
 
@@ -100,6 +102,59 @@ class ApplyItemPricesTests(TestCase):
 
         hospital = Hospital.objects.get()
         self.assertEqual((hospital.name, hospital.homepage), ('새이름병원', 'https://new.example.kr'))
+
+    def test_change_then_removal_keeps_both_reasons(self):
+        apply_item_prices(self.item, [row('A', 160000)], SEOUL, NOW)
+        apply_item_prices(self.item, [row('A', 180000)], SEOUL, LATER)
+        apply_item_prices(self.item, [], SEOUL, LATER)
+        # 다시 보고되어도 앞선 삭제 기록은 삭제로 남아야 한다.
+        apply_item_prices(self.item, [row('A', 190000)], SEOUL, LATER)
+
+        reasons = list(PriceHistory.objects.order_by('id').values_list('min_price', 'reason'))
+        self.assertEqual(
+            reasons, [(160000, PriceHistory.Reason.CHANGED), (180000, PriceHistory.Reason.REMOVED)]
+        )
+        self.assertEqual(Price.objects.get().min_price, 190000)
+
+    def test_duplicate_rows_for_same_hospital_are_merged(self):
+        rows = [
+            row('A', 200000),
+            row('B', 250000),
+            row('A', 180000, max_price=230000, effective=date(2026, 11, 1), name='새이름병원'),
+        ]
+        stats = apply_item_prices(self.item, rows, SEOUL, NOW)
+
+        self.assertEqual((stats.created, stats.merged), (2, 1))
+        price = Price.objects.get(hospital__ykiho='A')
+        self.assertEqual((price.min_price, price.max_price), (180000, 230000))
+        self.assertEqual(price.effective_from, date(2026, 11, 1))
+        self.assertEqual(Hospital.objects.get(ykiho='A').name, '새이름병원')
+
+
+class MergeDuplicateRowsTests(TestCase):
+    def test_rows_without_duplicates_are_unchanged(self):
+        rows = [row('A', 1), row('B', 2)]
+        self.assertEqual(merge_duplicate_rows(rows), rows)
+
+    def test_keeps_widest_price_range_and_first_seen_order(self):
+        merged = merge_duplicate_rows([
+            row('A', 200000, max_price=210000),
+            row('B', 100000),
+            row('A', 190000, max_price=250000),
+        ])
+
+        self.assertEqual([r.ykiho for r in merged], ['A', 'B'])
+        self.assertEqual((merged[0].min_price, merged[0].max_price), (190000, 250000))
+
+    def test_details_follow_most_recent_row_even_if_it_came_first(self):
+        merged = merge_duplicate_rows([
+            row('A', 200000, effective=date(2026, 11, 1), name='최근병원'),
+            row('A', 150000, effective=date(2026, 9, 3), name='예전병원'),
+        ])
+
+        self.assertEqual(len(merged), 1)
+        self.assertEqual((merged[0].name, merged[0].effective_from), ('최근병원', date(2026, 11, 1)))
+        self.assertEqual(merged[0].min_price, 150000)
 
 
 class SyncPricesCommandTests(TestCase):
@@ -137,6 +192,35 @@ class SyncPricesCommandTests(TestCase):
         self.assertEqual(Price.objects.get(item=target).min_price, 160000)
         self.assertEqual(PriceHistory.objects.count(), 0)
         self.assertEqual(Price.objects.exclude(item=target).count(), 2)
+
+    def test_unexpected_error_does_not_stop_other_items(self):
+        def fetch(key, code, sido):
+            if code == '3Z5200301':
+                raise RuntimeError('예상 밖의 문제')
+            return [row('A', 160000)]
+
+        with (
+            mock.patch('prices.management.commands.sync_prices.fetch_item_prices', side_effect=fetch),
+            self.assertRaisesMessage(CommandError, '3Z5200301'),
+        ):
+            out, err = StringIO(), StringIO()
+            try:
+                call_command('sync_prices', stdout=out, stderr=err)
+            finally:
+                self.assertIn('RuntimeError', err.getvalue())
+
+        self.assertEqual(
+            sorted(Price.objects.values_list('item__code', flat=True)), ['3Z5200302', '3Z5200303']
+        )
+
+    def test_duplicate_rows_are_reported(self):
+        with mock.patch(
+            'prices.management.commands.sync_prices.fetch_item_prices',
+            return_value=[row('A', 160000), row('A', 150000)],
+        ):
+            out, _ = self.run_command('--item', '3Z5200303')
+
+        self.assertIn('중복 합침 1', out)
 
     def test_unknown_item_code_fails(self):
         with self.assertRaises(CommandError):

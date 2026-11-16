@@ -68,11 +68,18 @@ class Price(models.Model):
 class PriceHistory(models.Model):
     """가격이 바뀌거나 목록에서 사라질 때 남기는 이전 값."""
 
+    class Reason(models.TextChoices):
+        CHANGED = 'changed', '가격 변경'
+        REMOVED = 'removed', '목록에서 사라짐'
+
     hospital = models.ForeignKey(Hospital, on_delete=models.CASCADE, related_name='price_history')
     item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='price_history')
     min_price = models.PositiveIntegerField('최소가')
     max_price = models.PositiveIntegerField('최대가')
     effective_from = models.DateField('적용 시작일')
+    # 병원이 목록에서 빠진 것을 가격 변동으로 오해하지 않도록 기록 시점에 사유를 남긴다.
+    # 나중에 현재 가격 유무로 추정하면 재등록이나 변경 후 삭제를 구분할 수 없다.
+    reason = models.CharField('사유', max_length=10, choices=Reason.choices)
     recorded_at = models.DateTimeField('기록 시각', auto_now_add=True)
 
     class Meta:

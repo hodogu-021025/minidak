@@ -1,3 +1,5 @@
+import traceback
+
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
@@ -25,18 +27,32 @@ class Command(BaseCommand):
 
         failed = []
         for item in items:
+            # 한 항목이 실패해도 나머지는 계속 수집한다. DB 반영은 항목 단위로 묶여 있어서
+            # 실패한 항목의 DB는 수집 전 상태로 남는다.
             try:
                 rows = fetch_item_prices(settings.HIRA_SERVICE_KEY, item.code, options['sido'])
+                stats = apply_item_prices(item, rows, options['sido'], timezone.now())
             except HiraError as exc:
-                # 한 항목이 실패해도 나머지는 계속 수집한다. 실패한 항목의 DB는 그대로 둔다.
                 failed.append(item.code)
                 self.stderr.write(self.style.ERROR(f'{item.name}({item.code}) 실패: {exc}'))
                 continue
-            stats = apply_item_prices(item, rows, options['sido'], timezone.now())
-            self.stdout.write(
+            except Exception as exc:
+                failed.append(item.code)
+                self.stderr.write(
+                    self.style.ERROR(
+                        f'{item.name}({item.code}) 예상하지 못한 오류: {type(exc).__name__}: {exc}'
+                    )
+                )
+                self.stderr.write(traceback.format_exc())
+                continue
+
+            line = (
                 f'{item.name}({item.code}): 받음 {len(rows)} / 신규 {stats.created} / '
                 f'변경 {stats.changed} / 동일 {stats.unchanged} / 삭제 {stats.removed}'
             )
+            if stats.merged:
+                line += f' / 중복 합침 {stats.merged}'
+            self.stdout.write(line)
 
         if failed:
             raise CommandError(f'실패한 항목: {", ".join(failed)}')

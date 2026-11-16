@@ -25,8 +25,8 @@ class PriceAdmin(admin.ModelAdmin):
 
 @admin.register(PriceHistory)
 class PriceHistoryAdmin(admin.ModelAdmin):
-    list_display = ['hospital', 'item', 'min_price', 'max_price', 'effective_from', 'recorded_at']
-    list_filter = ['item']
+    list_display = ['hospital', 'item', 'reason', 'min_price', 'max_price', 'effective_from', 'recorded_at']
+    list_filter = ['item', 'reason']
     list_select_related = ['hospital', 'item']
 
 
