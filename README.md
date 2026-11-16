@@ -7,7 +7,7 @@
 ## 현재 상태
 
 - 백엔드: DB 모델, 가격 수집 명령, 조회·이용 기록 API, 테스트
-- 프론트엔드: 아직 없음
+- 프론트엔드: 기반(백엔드 호출, 표기 함수, 주소 대응표, 테스트). 화면은 아직 없음. 자세한 내용은 [frontend/README.md](frontend/README.md)
 
 ## 구조
 
@@ -25,6 +25,9 @@ minidak/
       management/commands/
         sync_prices.py      위 둘을 이어 주는 수집 명령
       tests/
+  frontend/                 Next.js (frontend/README.md 참고)
+    app/                    화면
+    lib/                    백엔드 호출, 표기 함수, 주소 대응표
 ```
 
 API 호출과 DB 반영을 나눠 둔 것은 각각을 따로 테스트하기 위해서다. `hira.py`는 네트워크 없이 가짜 응답으로, `sync.py`는 API 없이 만든 행으로 검증한다.
