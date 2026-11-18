@@ -16,6 +16,11 @@
   --color-muted: #646b81;
   --color-accent: #f7941d;
   --color-accent-ink: #1f2b4d;
+  /*
+    글자로 쓰는 주황. 강조 주황(#f7941d)은 흰 바탕에서 대비가 2.3:1이라 글자로 읽기 어렵다.
+    같은 색조를 어둡게 해서 큰 굵은 글자 기준(3:1)을 넘긴다(3.2:1). 머리말의 서비스 이름에만 쓴다.
+  */
+  --color-accent-text: #d97706;
   /* 선은 글자색을 옅게 쓴다. 별도의 회색을 두지 않는다. */
   --color-line: color-mix(in oklab, #1f2b4d 14%, transparent);
   --color-line-strong: color-mix(in oklab, #1f2b4d 32%, transparent);

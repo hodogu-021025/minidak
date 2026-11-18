@@ -15,7 +15,7 @@ import { SITE_NAME, siteUrl } from './config'
  * 만드는 방법은 og/README.md에 있다.
  */
 export const SHARE_IMAGE = {
-  url: '/og-v1.png',
+  url: '/og-v2.png',
   width: 1200,
   height: 630,
   alt: `${SITE_NAME} - 서울 대상포진 예방접종 가격 비교`,

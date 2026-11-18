@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Onest:wght@500&display=block"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Onest:wght@500&display=block"
       rel="stylesheet"
     />
     <style>
@@ -35,20 +35,16 @@
         word-break: keep-all;
         text-align: center;
       }
+      /*
+        서비스 이름. 머리말과 같은 모양(아주 굵게, 주황)이다. 머리말은 흰 바탕이라 어두운 주황(#d97706)을 쓰고,
+        여기는 남색 바탕이라 원래 강조 주황(#f7941d)이 더 잘 읽힌다(대비 6.1:1).
+      */
       .mark {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        font-size: 40px;
-        font-weight: 500;
-        letter-spacing: -0.01em;
-      }
-      .mark::before {
-        content: '';
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        background: #f7941d;
+        font-family: 'Noto Sans KR', sans-serif;
+        font-size: 48px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #f7941d;
       }
       h1 {
         margin: 0;

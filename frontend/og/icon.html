@@ -1,0 +1,43 @@
+<!doctype html>
+<!--
+  아이콘의 원본. 머리말의 서비스 이름과 같은 글꼴, 같은 굵기(800)로 첫 글자 "미"를 쓴다.
+  창 크기에 맞춰 그리므로 같은 파일을 512, 180, 48로 캡처한다. 만드는 방법은 README.md에 있다.
+  - 바탕은 머리말 글자색과 같은 주황(#d97706), 글자는 흰색.
+  - 바탕을 가장자리까지 채운다. 아이폰은 홈 화면 아이콘의 모서리를 직접 깎는다.
+  - 작은 탭 아이콘에서는 세 글자가 읽히지 않아서 첫 글자만 쓴다.
+-->
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@800&display=block" rel="stylesheet" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #d97706;
+        color: #ffffff;
+        font-family: 'Noto Sans KR', sans-serif;
+        font-weight: 800;
+        font-size: 72vmin;
+        line-height: 1;
+      }
+      span {
+        /* 한글 글꼴은 글자 위쪽 여백이 조금 커서 눈으로 볼 때 가운데에 오도록 살짝 올린다. */
+        transform: translateY(-3%);
+      }
+    </style>
+  </head>
+  <body>
+    <span>미</span>
+  </body>
+</html>

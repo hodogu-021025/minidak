@@ -45,16 +45,16 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         {/* 앱 화면 틀(globals.css의 .app). 넓은 화면에서도 휴대폰 폭으로 가운데에 놓인다. */}
         <div className="app">
           <header className="relative border-b border-line">
-            <div className="wrap flex min-h-16 items-center justify-between gap-4">
+            <div className="wrap flex min-h-16 items-center">
               <a href="#main" className="skip-link">
                 본문으로 건너뛰기
               </a>
-              <Link href="/" className="flex min-h-12 items-center gap-2 text-xl font-medium tracking-tight">
-                <span aria-hidden="true" className="size-2.5 rounded-full bg-accent" />
+              {/* 서비스 이름만 둔다. 누르면 홈(백신과 구 고르기)으로 간다. */}
+              <Link
+                href="/"
+                className="flex min-h-12 items-center text-2xl font-extrabold tracking-tight text-accent-text"
+              >
                 {SITE_NAME}
-              </Link>
-              <Link href="/" className="link flex min-h-12 items-center">
-                백신·구 다시 고르기
               </Link>
             </div>
           </header>
