@@ -4,6 +4,7 @@ import type { HospitalItemPrice } from './api'
 import {
   contactNote,
   contextBackLink,
+  resultContextCodes,
   defaultBackLink,
   homepageUrl,
   hospitalDescription,
@@ -171,6 +172,18 @@ describe('보다가 온 결과 화면', () => {
       vaccine: findVaccine('shingrix'),
       district: undefined,
     })
+  })
+})
+
+describe('이용 기록에 붙일 코드', () => {
+  it('꼬리표의 백신과 구를 백엔드 코드로 바꾼다', () => {
+    expect(resultContextCodes('?item=shingrix&sggu=gangnam')).toEqual({ item: '3Z5200303', sggu: '110001' })
+    expect(resultContextCodes('?item=zostavax')).toEqual({ item: '3Z5200302', sggu: undefined })
+  })
+
+  it('없거나 모르는 값이면 비운다', () => {
+    expect(resultContextCodes('')).toEqual({ item: undefined, sggu: undefined })
+    expect(resultContextCodes('?item=bad&sggu=gangnam')).toEqual({ item: undefined, sggu: undefined })
   })
 })
 

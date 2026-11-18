@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import Notice from '@/components/Notice'
+import TrackView from '@/components/TrackView'
 import VaccinePicker from '@/components/home/VaccinePicker'
 import { getDistricts, getPrices } from '@/lib/api'
 import { SITE_NAME } from '@/lib/config'
@@ -55,6 +56,8 @@ export default async function Home() {
       <div className="lg:col-span-5 lg:row-start-2">
         <Notice fetchedAt={fetchedAt} />
       </div>
+
+      <TrackView event={{ kind: 'view_home' }} />
     </div>
   )
 }

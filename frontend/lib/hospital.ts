@@ -105,6 +105,12 @@ export function parseResultContext(search: string): ResultContext {
   return { vaccine, district: findDistrict(params.get('sggu') ?? '') }
 }
 
+/** 꼬리표에서 읽은 백신과 구의 백엔드 코드. 이용 기록에 붙인다. 없거나 대응표에 없으면 undefined. */
+export function resultContextCodes(search: string): { item?: string; sggu?: string } {
+  const { vaccine, district } = parseResultContext(search)
+  return { item: vaccine?.code, sggu: district?.code }
+}
+
 export type BackLink = {
   href: string
   label: string

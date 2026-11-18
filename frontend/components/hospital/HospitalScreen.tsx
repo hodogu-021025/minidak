@@ -1,4 +1,5 @@
 import Notice from '@/components/Notice'
+import TrackView from '@/components/TrackView'
 import { getPrices, type HospitalDetail } from '@/lib/api'
 import { contactNote, defaultBackLink, vaccinePrices } from '@/lib/hospital'
 import { latestFetchedAt } from '@/lib/picker'
@@ -41,7 +42,16 @@ export default async function HospitalScreen({ hospital }: { hospital: HospitalD
       */}
       <section className="border-line bg-bg max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:-mx-(--gut) max-lg:border-t max-lg:px-(--gut) max-lg:pt-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:col-span-5 lg:row-start-2">
         <h2 className="sr-only">위치와 연락처</h2>
-        <HospitalActions hospital={hospital} />
+        <HospitalActions
+          hospital={{
+            id: hospital.id,
+            name: hospital.name,
+            sido_name: hospital.sido_name,
+            sggu_name: hospital.sggu_name,
+            phone: hospital.phone,
+            homepage: hospital.homepage,
+          }}
+        />
       </section>
 
       {note && <p className="-mt-4 lg:col-span-5 lg:row-start-3">{note}</p>}
@@ -49,6 +59,8 @@ export default async function HospitalScreen({ hospital }: { hospital: HospitalD
       <div className="lg:col-span-5 lg:row-start-4">
         <Notice fetchedAt={fetchedAt} />
       </div>
+
+      <TrackView event={{ kind: 'view_hospital', hospital: hospital.id }} withContext />
     </div>
   )
 }

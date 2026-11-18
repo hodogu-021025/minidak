@@ -269,6 +269,15 @@ class EventCreateTests(ApiTestBase):
         self.assertEqual((event.item, event.hospital, event.sggu_cd), (self.shingrix, self.hospital, GANGNAM))
         self.assertEqual((event.source, event.experiment_group), ('momcafe', 'summary_on'))
 
+    def test_home_view_needs_only_visitor_and_kind(self):
+        # 홈에서는 아직 백신도 구도 고르지 않았으므로 방문 ID와 종류만 온다.
+        response = self.post(kind='view_home', item=None, source='naver')
+
+        self.assertEqual(response.status_code, 204)
+        event = Event.objects.get()
+        self.assertEqual((event.kind, event.source), ('view_home', 'naver'))
+        self.assertEqual((event.item, event.hospital, event.sggu_cd), (None, None, ''))
+
     def test_null_optional_fields_are_saved_as_blank(self):
         response = self.post(
             kind='click_map', hospital=self.hospital.id, item=None,

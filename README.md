@@ -7,7 +7,7 @@
 ## 현재 상태
 
 - 백엔드: DB 모델, 가격 수집 명령, 조회·이용 기록 API, 테스트
-- 프론트엔드: 홈(백신과 구 고르기), 결과 화면(구별, 서울 전체), 병원 상세. 이용 기록 연결은 아직 없음. 자세한 내용은 [frontend/README.md](frontend/README.md)
+- 프론트엔드: 홈(백신과 구 고르기), 결과 화면(구별, 서울 전체), 병원 상세, 이용 기록. 자세한 내용은 [frontend/README.md](frontend/README.md)
 
 ## 구조
 
@@ -88,7 +88,7 @@ python -m venv .venv
 ```json
 {
   "visitor_id": "브라우저에 저장한 UUID (필수)",
-  "kind": "view_results | view_hospital | click_map | click_call | click_homepage",
+  "kind": "view_home | view_results | view_hospital | click_map | click_call | click_homepage",
   "item": "백신 코드 (결과 화면 조회에 필수)",
   "hospital": "병원 id (병원 상세 조회와 클릭에 필수)",
   "sggu": "구 코드",
@@ -97,7 +97,9 @@ python -m venv .venv
 }
 ```
 
-선택 값은 빼거나 `null`이나 빈 문자열로 보내도 된다.
+선택 값은 빼거나 `null`이나 빈 문자열로 보내도 된다. `view_home`은 방문 ID와 종류만 있으면 된다.
+
+**핵심 지표:** 결과 화면을 본 방문자(`view_results`) 중 행동 버튼(`click_*`)을 하나라도 누른 방문자의 비율. 방문 ID의 집합끼리 비교해서 구한다. "홈 → 결과 → 클릭" 순서로 단계마다 나누면 틀린다: 결과 화면 주소를 직접 공유하면 홈을 거치지 않는 방문자가 많다.
 
 - **호출 제한:** 같은 IP에서 분당 60회. 횟수는 프로세스 메모리에서만 세고 IP는 DB에 남기지 않는다.
 - **프록시 설정:** 배포 환경에서는 `DJANGO_NUM_PROXIES`를 실제 앞단 프록시 개수로 맞춰야 한다. 0이면 X-Forwarded-For를 무시한다.

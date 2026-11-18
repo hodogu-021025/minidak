@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import LinkPending from '@/components/LinkPending'
 import Notice from '@/components/Notice'
+import TrackView from '@/components/TrackView'
 import { getDistricts, getItems, getPrices } from '@/lib/api'
 import { formatFetchedDate } from '@/lib/format'
 import { districtOptions } from '@/lib/picker'
@@ -108,6 +109,8 @@ export default async function ResultsScreen({ vaccine, district }: { vaccine: Va
       <div className="lg:col-span-5 lg:row-start-2">
         <Notice fetchedAt={fetchedAt} />
       </div>
+
+      <TrackView event={{ kind: 'view_results', item: vaccine.code, sggu: district?.code }} />
     </div>
   )
 }

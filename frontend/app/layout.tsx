@@ -42,9 +42,13 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           {children}
         </main>
         <footer className="border-t border-line">
-          <div className="wrap py-8 text-sm text-muted">
+          <div className="wrap space-y-2 py-8 text-sm text-muted">
             <p>
               가격 출처: 건강보험심사평가원 비급여 진료비 정보 (공공데이터포털, 공공누리 제1유형)
+            </p>
+            <p>
+              이용 통계를 위해 익명 방문 번호를 이 브라우저에 저장합니다. 이름, 연락처, 접속 주소는 이용 기록에
+              남기지 않습니다.
             </p>
           </div>
         </footer>
