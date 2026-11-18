@@ -7,7 +7,7 @@
 ## 현재 상태
 
 - 백엔드: DB 모델, 가격 수집 명령, 조회·이용 기록 API, 테스트
-- 프론트엔드: 기반과 결과 화면(구별, 서울 전체). 홈과 병원 상세는 아직 없음. 자세한 내용은 [frontend/README.md](frontend/README.md)
+- 프론트엔드: 홈(백신과 구 고르기)과 결과 화면(구별, 서울 전체). 병원 상세는 아직 없음. 자세한 내용은 [frontend/README.md](frontend/README.md)
 
 ## 구조
 

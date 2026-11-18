@@ -6,8 +6,9 @@ import { getPrices } from '@/lib/api'
 import { resultDescription, resultTitle } from '@/lib/results'
 import { VACCINES, findVaccine, resultPath } from '@/lib/slugs'
 
-// app/[vaccine]/[district]/page.tsx와 같은 이유.
+// 두 설정 모두 app/[vaccine]/[district]/page.tsx와 같은 이유.
 export const ensureStatic = 'navigation'
+export const instant = false
 
 export function generateStaticParams() {
   return VACCINES.map((vaccine) => ({ vaccine: vaccine.slug }))

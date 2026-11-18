@@ -32,9 +32,10 @@ describe('대응표', () => {
     }
   })
 
-  it('구는 가나다순이다', () => {
-    const names = DISTRICTS.map((d) => d.name)
-    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'ko')))
+  it('백신과 구는 가나다순이다', () => {
+    for (const names of [VACCINES.map((v) => v.label), DISTRICTS.map((d) => d.name)]) {
+      expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'ko')))
+    }
   })
 
   it('백신과 구가 결과 주소를 만들 때 서로 겹치지 않는다', () => {

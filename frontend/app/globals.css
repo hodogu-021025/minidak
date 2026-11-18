@@ -91,6 +91,7 @@ body {
 
   /* 버튼: 한 가지 모양. 주 버튼(채움)은 한 화면에 하나만 쓴다. */
   .btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -150,6 +151,7 @@ body {
 
   /* 고르는 칸(백신, 종별): 고른 것은 남색 채움, 나머지는 테두리만. */
   .chip {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -179,6 +181,92 @@ body {
     background: var(--color-ink);
     border-color: var(--color-ink);
     color: var(--color-bg);
+  }
+
+  /* 두 줄짜리 칸(구 이름 + 병원 수). 격자의 한 칸을 꽉 채운다. */
+  .chip-stack {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    min-height: 60px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+  /* 고를 수 없는 칸(자료 없음). 링크가 아니므로 올려도 바뀌지 않는다. */
+  .chip-off,
+  .chip-off:hover {
+    background: var(--color-surface);
+    border-color: var(--color-line);
+    color: var(--color-muted);
+    cursor: default;
+  }
+
+  /*
+    하나만 고르는 큰 칸(홈의 백신). <label> 안에 라디오를 넣어 칸 전체를 누르게 한다.
+    색 규칙은 .chip과 같다: 고른 것은 남색 채움, 나머지는 테두리만.
+  */
+  .choice {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 12px;
+    min-height: 60px;
+    padding: 10px 16px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    color: var(--color-ink);
+    line-height: 1.3;
+    cursor: pointer;
+    transition:
+      background-color 120ms var(--ease-ui),
+      border-color 120ms var(--ease-ui),
+      color 120ms var(--ease-ui);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .choice:hover {
+      background: var(--color-surface);
+      border-color: color-mix(in oklab, var(--color-ink) 45%, transparent);
+      transition-duration: 150ms;
+    }
+  }
+  .choice:has(input:checked) {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-bg);
+  }
+  /*
+    라디오는 모양만 지우고 칸 전체를 덮는다. 누르는 것도 초점 테두리도 라디오가 직접 받는다
+    (초점 테두리는 맨 위의 :focus-visible 규칙).
+  */
+  .choice > input {
+    appearance: none;
+    position: absolute;
+    inset: -1px;
+    margin: 0;
+    border-radius: inherit;
+    cursor: pointer;
+  }
+
+  /*
+    누른 링크의 "불러오는 중" 표시(components/LinkPending). 링크 전체를 옅은 남색으로 덮는다.
+    0.15초 안에 넘어가면 나타나지 않는다. 덮이는 링크는 position: relative여야 한다.
+  */
+  .link-pending {
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: color-mix(in oklab, var(--color-ink) 14%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .link-pending[data-pending] {
+    opacity: 1;
+    transition: opacity 120ms var(--ease-ui) 150ms;
+    animation: pending-pulse 800ms ease-in-out 270ms infinite alternate;
   }
 
   /* 접었다 펴는 목록(<details>). 기본 세모 표시 대신 방향이 바뀌는 화살표를 쓴다. */
@@ -244,11 +332,33 @@ body {
   }
 }
 
+@keyframes pending-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+
 /* 움직임을 줄이도록 설정한 사용자에게는 색만 바꾸고 움직이지 않는다. */
 @media (prefers-reduced-motion: reduce) {
   .btn,
   .btn:hover,
   .btn:active {
     transform: none;
+  }
+  .link-pending[data-pending] {
+    animation: none;
+  }
+}
+
+/*
+  고대비 모드(Windows)에서는 바탕색이 지워져서 "고른 칸"의 남색 채움이 보이지 않는다.
+  테두리를 굵게 해서 고른 칸을 구분한다.
+*/
+@media (forced-colors: active) {
+  .chip[aria-pressed="true"],
+  .chip[aria-current="page"],
+  .choice:has(input:checked) {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
   }
 }

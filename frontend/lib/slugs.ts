@@ -22,9 +22,13 @@ export type District = {
   name: string
 }
 
+/**
+ * 가나다순으로 둔다. 화면의 백신 칸이 이 순서로 나오는데, 특정 백신을 앞에 두면
+ * 그 백신을 권하는 것처럼 보인다.
+ */
 export const VACCINES: readonly Vaccine[] = [
-  { slug: 'shingrix', code: '3Z5200303', label: '싱그릭스' },
   { slug: 'skyzoster', code: '3Z5200301', label: '스카이조스터' },
+  { slug: 'shingrix', code: '3Z5200303', label: '싱그릭스' },
   { slug: 'zostavax', code: '3Z5200302', label: '조스타박스' },
 ]
 
@@ -74,6 +78,6 @@ export function districtByCode(code: string): District | undefined {
 }
 
 /** 결과 페이지의 주소. 구를 빼면 서울 전체. */
-export function resultPath(vaccine: Vaccine, district?: District): string {
+export function resultPath(vaccine: Pick<Vaccine, 'slug'>, district?: Pick<District, 'slug'>): string {
   return district ? `/${vaccine.slug}/${district.slug}` : `/${vaccine.slug}`
 }

@@ -1,8 +1,10 @@
 import Link from 'next/link'
 
+import LinkPending from '@/components/LinkPending'
 import Notice from '@/components/Notice'
-import { getItems, getPrices } from '@/lib/api'
+import { getDistricts, getItems, getPrices } from '@/lib/api'
 import { formatFetchedDate } from '@/lib/format'
+import { districtOptions } from '@/lib/picker'
 import { areaName, hospitalHref } from '@/lib/results'
 import { VACCINES, resultPath, type District, type Vaccine } from '@/lib/slugs'
 
@@ -16,7 +18,11 @@ import PriceSummary from './PriceSummary'
  * 좁은 화면에서는 제목 → 요약 → 목록 → 알아둘 점 순으로 쌓인다.
  */
 export default async function ResultsScreen({ vaccine, district }: { vaccine: Vaccine; district?: District }) {
-  const [prices, items] = await Promise.all([getPrices(vaccine.code, district?.code), getItems()])
+  const [prices, items, districtList] = await Promise.all([
+    getPrices(vaccine.code, district?.code),
+    getItems(),
+    getDistricts(vaccine.code),
+  ])
   const area = areaName(district)
   const { item, summary, fetched_at: fetchedAt } = prices
   const dosesByCode = new Map(items.map((i) => [i.code, i.doses]))
@@ -48,13 +54,14 @@ export default async function ResultsScreen({ vaccine, district }: { vaccine: Va
               >
                 {v.label}
                 {doses !== undefined && <span className="font-normal">{doses}회 접종</span>}
+                <LinkPending />
               </Link>
             )
           })}
         </nav>
 
         <div className="mt-4">
-          <DistrictSwitcher vaccine={vaccine} district={district} />
+          <DistrictSwitcher vaccine={vaccine} district={district} options={districtOptions(districtList.districts)} />
         </div>
 
         {empty ? (
@@ -66,6 +73,7 @@ export default async function ResultsScreen({ vaccine, district }: { vaccine: Va
             {district && (
               <Link href={resultPath(vaccine)} className="btn btn-primary mt-6">
                 서울 전체 {vaccine.label} 가격 보기
+                <LinkPending />
               </Link>
             )}
           </div>
@@ -73,8 +81,9 @@ export default async function ResultsScreen({ vaccine, district }: { vaccine: Va
           <>
             {district && (
               <p>
-                <Link href={resultPath(vaccine)} className="link inline-flex min-h-12 items-center">
+                <Link href={resultPath(vaccine)} className="link relative inline-flex min-h-12 items-center rounded-sm">
                   서울 전체 {vaccine.label} 가격 보기
+                  <LinkPending />
                 </Link>
               </p>
             )}
