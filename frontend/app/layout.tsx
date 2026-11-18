@@ -1,8 +1,9 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Noto_Sans_KR, Onest } from 'next/font/google'
 import Link from 'next/link'
 
 import { SITE_NAME, siteUrl } from '@/lib/config'
+import { pageMetadata, siteVerification } from '@/lib/seo'
 
 import './globals.css'
 
@@ -11,13 +12,30 @@ const onest = Onest({ subsets: ['latin'], variable: '--font-onest', display: 'sw
 // 한글 글꼴은 글자 묶음별로 나뉘어 있어 화면에 쓰인 글자의 묶음만 내려받는다. 미리 받지 않는다.
 const notoSansKr = Noto_Sans_KR({ subsets: ['latin'], variable: '--font-noto-kr', display: 'swap', preload: false })
 
+// 각 페이지는 lib/seo.ts의 pageMetadata()로 공유 태그와 검색 제외 여부를 모두 다시 정한다.
+// 여기 값은 그렇게 하지 않는 화면(없는 페이지, 오류 화면)에만 남는다.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
+  ...pageMetadata({
+    title: `${SITE_NAME} - 서울 예방접종 가격 비교`,
+    absoluteTitle: true,
+    description: '서울 병원별 대상포진 예방접종 가격을 한눈에 비교합니다. 건강보험심사평가원 공개 자료 기준.',
+    path: '/',
+  }),
   title: {
     default: `${SITE_NAME} - 서울 예방접종 가격 비교`,
     template: `%s | ${SITE_NAME}`,
   },
-  description: '서울 병원별 대상포진 예방접종 가격을 한눈에 비교합니다. 건강보험심사평가원 공개 자료 기준.',
+  // 대표 주소는 페이지마다 정한다. 여기에 두면 없는 페이지가 홈을 대표 주소로 갖게 된다.
+  alternates: undefined,
+  verification: siteVerification({
+    GOOGLE_SITE_VERIFICATION: process.env.GOOGLE_SITE_VERIFICATION,
+    NAVER_SITE_VERIFICATION: process.env.NAVER_SITE_VERIFICATION,
+  }),
+}
+
+export const viewport: Viewport = {
+  themeColor: '#ffffff',
 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

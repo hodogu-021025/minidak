@@ -7,16 +7,18 @@ import { getDistricts, getPrices } from '@/lib/api'
 import { SITE_NAME } from '@/lib/config'
 import { formatFetchedDate } from '@/lib/format'
 import { countUniqueHospitals, latestFetchedAt, vaccineOption } from '@/lib/picker'
+import { pageMetadata } from '@/lib/seo'
 import { VACCINES } from '@/lib/slugs'
 
 const TITLE = '서울 대상포진 예방접종 가격 비교'
 
-export const metadata: Metadata = {
-  title: { absolute: `${TITLE} | ${SITE_NAME}` },
+export const metadata: Metadata = pageMetadata({
+  title: `${TITLE} | ${SITE_NAME}`,
+  absoluteTitle: true,
   description:
     '서울 병원이 건강보험심사평가원에 보고한 대상포진 예방접종 가격을 백신과 구를 골라 낮은 순으로 비교합니다.',
-  alternates: { canonical: '/' },
-}
+  path: '/',
+})
 
 /**
  * 홈. 백신과 구를 골라 결과 화면으로 보낸다. 가격은 여기서 보여주지 않는다.

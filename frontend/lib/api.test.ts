@@ -9,7 +9,9 @@ import { cacheLife } from 'next/cache'
 
 import {
   ApiError,
+  BUILD_CONNECT_RETRY_DELAYS_MS,
   CONNECT_RETRY_DELAYS_MS,
+  connectRetryDelays,
   MAX_CONCURRENT_REQUESTS,
   REQUEST_TIMEOUT_MS,
   apiGet,
@@ -132,6 +134,16 @@ describe('apiGet', () => {
 
     fetchMock.mockResolvedValue(jsonResponse({ ok: true }))
     await expect(apiGet('/api/items/')).resolves.toEqual({ ok: true })
+  })
+
+  it('빌드 중에는 연결 재시도를 더 오래 한다', () => {
+    expect(connectRetryDelays('phase-production-build')).toBe(BUILD_CONNECT_RETRY_DELAYS_MS)
+    expect(connectRetryDelays(undefined)).toBe(CONNECT_RETRY_DELAYS_MS)
+    expect(connectRetryDelays('phase-production-server')).toBe(CONNECT_RETRY_DELAYS_MS)
+    const total = (delays: readonly number[]) => delays.reduce((sum, d) => sum + d, 0)
+    // 운영 중에는 백엔드가 꺼졌을 때 첫 방문자가 오래 기다리지 않도록 짧게 (지터 포함 최대 2배).
+    expect(total(CONNECT_RETRY_DELAYS_MS) * 2).toBeLessThanOrEqual(6_000)
+    expect(total(BUILD_CONNECT_RETRY_DELAYS_MS)).toBeGreaterThan(total(CONNECT_RETRY_DELAYS_MS))
   })
 
   describe('연결 실패', () => {

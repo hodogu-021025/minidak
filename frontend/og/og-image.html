@@ -1,0 +1,88 @@
+<!doctype html>
+<!--
+  공유 미리보기 이미지(public/og-vN.png)의 원본. 1200×630.
+  만드는 방법은 같은 폴더의 README.md에 있다.
+  - 글자는 가운데에 모은다. 카카오톡 채팅 목록의 작은 미리보기는 가운데만 잘라 보여준다.
+  - 가격과 병원 수는 넣지 않는다. 미리보기는 오래 저장되어서 바뀐 뒤에도 예전 숫자가 돌아다닌다.
+  - 색은 사이트와 같다(app/globals.css): 남색 #1f2b4d, 주황 #f7941d.
+-->
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Onest:wght@500&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        background: #1f2b4d;
+        color: #ffffff;
+        font-family: 'Onest', 'Noto Sans KR', sans-serif;
+        word-break: keep-all;
+        text-align: center;
+      }
+      .mark {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 40px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+      }
+      .mark::before {
+        content: '';
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #f7941d;
+      }
+      h1 {
+        margin: 0;
+        font-family: 'Noto Sans KR', sans-serif;
+        font-size: 76px;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+      .vaccines {
+        display: flex;
+        gap: 14px;
+        margin-top: 4px;
+      }
+      .vaccines span {
+        padding: 10px 22px;
+        border: 2px solid rgba(255, 255, 255, 0.45);
+        border-radius: 12px;
+        font-family: 'Noto Sans KR', sans-serif;
+        font-size: 30px;
+        font-weight: 500;
+      }
+      p {
+        margin: 6px 0 0;
+        font-family: 'Noto Sans KR', sans-serif;
+        font-size: 28px;
+        color: #d3d7e2;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="mark">미니닥</div>
+    <h1>서울 대상포진 예방접종<br />가격 비교</h1>
+    <div class="vaccines"><span>스카이조스터</span><span>싱그릭스</span><span>조스타박스</span></div>
+    <p>병원이 건강보험심사평가원에 보고한 가격을 낮은 순으로</p>
+  </body>
+</html>

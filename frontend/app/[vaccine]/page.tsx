@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import ResultsScreen from '@/components/results/ResultsScreen'
 import { getPrices } from '@/lib/api'
 import { resultDescription, resultTitle } from '@/lib/results'
+import { pageMetadata } from '@/lib/seo'
 import { VACCINES, findVaccine, resultPath } from '@/lib/slugs'
 
 // 두 설정 모두 app/[vaccine]/[district]/page.tsx와 같은 이유.
@@ -26,11 +27,12 @@ async function resolve(params: Props['params']) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const vaccine = await resolve(params)
   const prices = await getPrices(vaccine.code)
-  return {
+  return pageMetadata({
     title: resultTitle(vaccine, undefined, prices.fetched_at),
     description: resultDescription(vaccine, undefined, prices.summary.count, prices.fetched_at),
-    alternates: { canonical: resultPath(vaccine) },
-  }
+    path: resultPath(vaccine),
+    empty: prices.summary.count === 0,
+  })
 }
 
 export default async function SeoulResultsPage({ params }: Props) {

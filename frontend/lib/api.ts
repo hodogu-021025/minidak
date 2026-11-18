@@ -12,21 +12,27 @@ import 'server-only'
 import { cacheLife } from 'next/cache'
 
 import { serverApiBaseUrl } from './config'
+import { VACCINES } from './slugs'
 
 /** 백엔드가 이 시간 안에 응답하지 않으면 실패로 본다. */
 export const REQUEST_TIMEOUT_MS = 10_000
 
 /**
  * 연결 자체가 안 될 때 다시 시도하기 전에 기다리는 시간(ms). 이 횟수만큼 다시 시도한다.
- *
- * 빌드는 수백 페이지를 한꺼번에 만들면서 백엔드에 요청을 몰아 보낸다. 대기열이 짧은 서버
- * (특히 Django 개발 서버)는 그 순간 연결을 거절하는데, 잠깐 뒤에는 받는다.
  * 응답이 늦는 경우(시간 초과)와 오류 응답은 다시 시도하지 않는다.
  *
- * 너무 길게 잡지 않는다. 미리 만들어 두지 않은 페이지(새로 생긴 병원)는 첫 방문자가 완성될 때까지
- * 기다리는데, 백엔드가 꺼져 있으면 이 시간을 다 기다린 뒤에야 오류 화면을 본다. 지금 값으로 최대 약 6초.
+ * - 운영 중: 짧게 둔다. 미리 만들어 두지 않은 페이지(새로 생긴 병원)는 첫 방문자가 완성될 때까지
+ *   기다리는데, 백엔드가 꺼져 있으면 이 시간을 다 기다린 뒤에야 오류 화면을 본다. 최대 약 6초.
+ * - 빌드 중: 길게 둔다. 수백 페이지를 한꺼번에 만들면서 요청을 몰아 보내면, 대기열이 짧은 서버
+ *   (특히 Django 개발 서버)가 그 순간 연결을 거절한다. 잠깐 뒤에는 받는다. 최대 약 30초.
  */
 export const CONNECT_RETRY_DELAYS_MS: readonly number[] = [250, 750, 2000]
+export const BUILD_CONNECT_RETRY_DELAYS_MS: readonly number[] = [250, 750, 2000, 4000, 8000]
+
+/** 지금 쓸 재시도 간격. next build는 작업 프로세스를 띄우기 전에 NEXT_PHASE를 정한다. */
+export function connectRetryDelays(phase = process.env.NEXT_PHASE): readonly number[] {
+  return phase === 'phase-production-build' ? BUILD_CONNECT_RETRY_DELAYS_MS : CONNECT_RETRY_DELAYS_MS
+}
 
 export type Item = {
   code: string
@@ -152,7 +158,7 @@ type Params = Record<string, string | undefined>
 
 /**
  * GET 요청을 보내고 JSON을 돌려준다. 404면 null, 그 밖의 실패는 ApiError를 던진다.
- * 연결이 안 되면 CONNECT_RETRY_DELAYS_MS에 따라 몇 번 다시 시도한다.
+ * 연결이 안 되면 connectRetryDelays()에 따라 몇 번 다시 시도한다.
  * 캐시는 호출하는 쪽 함수가 정한다.
  */
 export async function apiGet<T>(path: string, params: Params = {}): Promise<T | null> {
@@ -177,9 +183,12 @@ export async function apiGet<T>(path: string, params: Params = {}): Promise<T | 
       if (error instanceof Error && error.name === 'TimeoutError') {
         throw new ApiError(`백엔드 응답 없음 (${REQUEST_TIMEOUT_MS / 1000}초): ${url.pathname}`)
       }
-      const delay = CONNECT_RETRY_DELAYS_MS[attempt]
+      const delay = connectRetryDelays()[attempt]
       if (delay === undefined) {
-        throw new ApiError(`백엔드에 연결할 수 없음: ${url.pathname} (${(error as Error).message})`)
+        // fetch의 오류 문구는 늘 'fetch failed'라서 원인을 알 수 없다. 실제 원인 코드(ECONNREFUSED 등)를 함께 남긴다.
+        const cause = (error as { cause?: { code?: string; message?: string } }).cause
+        const reason = [(error as Error).message, cause?.code ?? cause?.message].filter(Boolean).join(': ')
+        throw new ApiError(`백엔드에 연결할 수 없음: ${url.pathname} (${reason}, ${attempt + 1}번 시도)`)
       }
       // 여러 요청이 같은 순간에 다시 몰리지 않도록 기다리는 시간을 조금씩 다르게 한다.
       await new Promise((resolve) => setTimeout(resolve, delay * (1 + Math.random())))
@@ -227,6 +236,16 @@ export async function getPrices(itemCode: string, sgguCode?: string): Promise<Pr
     await apiGet<PriceList>('/api/prices/', { item: itemCode, sggu: sgguCode }),
     `가격 목록(${itemCode})`,
   )
+}
+
+/**
+ * 가격이 있는 병원의 id (작은 순). 백신별 서울 전체 가격 목록에서 모은다.
+ * 병원 상세 페이지를 미리 만들 목록과 사이트맵이 함께 쓴다. 두 곳이 어긋나지 않게 여기서만 만든다.
+ */
+export async function getListedHospitalIds(): Promise<number[]> {
+  const lists = await Promise.all(VACCINES.map((vaccine) => getPrices(vaccine.code)))
+  const ids = new Set(lists.flatMap((list) => list.hospitals.map((hospital) => hospital.id)))
+  return [...ids].sort((a, b) => a - b)
 }
 
 /** 없는 병원이면 null. 없는 병원은 정상적으로 있을 수 있어서 오류로 보지 않는다. */

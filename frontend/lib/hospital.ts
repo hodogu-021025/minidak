@@ -141,9 +141,13 @@ export function defaultBackLink(
   return listLink(vaccine, districtByCode(hospital.sggu_cd))
 }
 
-/** 페이지 제목. 예: '광동병원 대상포진 예방접종 가격' */
-export function hospitalTitle(hospital: Pick<HospitalDetail, 'name'>): string {
-  return `${hospital.name} 대상포진 예방접종 가격`
+/**
+ * 페이지 제목. 예: '강남구 광동병원 대상포진 예방접종 가격'
+ * 구 이름을 붙인다. 이름이 같은 병원이 여러 구에 있어서(서울병원, 우리들병원 등) 이름만 쓰면
+ * 검색 결과와 공유 미리보기에서 서로 구분되지 않는다.
+ */
+export function hospitalTitle(hospital: Pick<HospitalDetail, 'name' | 'sggu_name'>): string {
+  return `${hospital.sggu_name} ${hospital.name} 대상포진 예방접종 가격`
 }
 
 /** 검색 결과와 공유 미리보기에 쓰는 한 문장. */

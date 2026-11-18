@@ -222,8 +222,12 @@ describe('돌아가기 링크', () => {
 describe('페이지 제목과 설명', () => {
   const hospital = { name: '광동병원', sido_name: '서울', sggu_name: '강남구' }
 
-  it('제목에 병원 이름이 들어간다', () => {
-    expect(hospitalTitle(hospital)).toBe('광동병원 대상포진 예방접종 가격')
+  it('제목에 구와 병원 이름이 들어간다', () => {
+    expect(hospitalTitle(hospital)).toBe('강남구 광동병원 대상포진 예방접종 가격')
+    // 이름이 같은 병원도 구가 다르면 제목이 다르다.
+    expect(hospitalTitle({ name: '서울병원', sggu_name: '송파구' })).not.toBe(
+      hospitalTitle({ name: '서울병원', sggu_name: '은평구' }),
+    )
   })
 
   it('설명에 백신별 가격이 들어간다', () => {
