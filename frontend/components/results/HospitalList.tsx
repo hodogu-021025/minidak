@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 
 import LinkPending from '@/components/LinkPending'
+import PriceText from '@/components/PriceText'
 import type { HospitalRow } from '@/lib/api'
 import { dosePriceLines } from '@/lib/format'
 import { filterByType, hospitalTypeGroups } from '@/lib/results'
@@ -61,7 +62,12 @@ export default function HospitalList({
           const price = dosePriceLines(hospital, doses)
           return (
             <li key={hospital.id} className="border-b border-line">
-              <Link href={hospital.href} className="row-link">
+              {/*
+                미리 받지 않는다. 목록이 길어서(서울 전체 203곳) 화면을 지나가는 줄마다 병원 페이지를 받으면
+                끝까지 내렸을 때 수 MB가 된다(2026-11-18 측정: 한 곳에 약 12KB × 2건). 누르면 그때 받고,
+                그동안 LinkPending이 표시된다.
+              */}
+              <Link href={hospital.href} className="row-link" prefetch={false}>
                 <span className="min-w-0">
                   <span className="row-name block text-lg">{hospital.name}</span>
                   <span className="mt-1 block text-muted">
@@ -69,12 +75,16 @@ export default function HospitalList({
                     {showDistrict && ` · ${hospital.sggu_name}`}
                   </span>
                 </span>
-                <span className="text-right tabular-nums">
-                  <span className="block text-lg font-medium whitespace-nowrap">
+                <span className="row-price tabular-nums">
+                  <span className="block text-lg font-medium">
                     {price.total !== null && <span className="text-base font-normal">1회 </span>}
-                    {price.perDose}
+                    <PriceText text={price.perDose} />
                   </span>
-                  {price.total !== null && <span className="block whitespace-nowrap">{price.total}</span>}
+                  {price.total !== null && (
+                    <span className="block">
+                      <PriceText text={price.total} />
+                    </span>
+                  )}
                 </span>
                 <LinkPending />
               </Link>

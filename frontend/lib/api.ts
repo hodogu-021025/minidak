@@ -29,9 +29,14 @@ export const REQUEST_TIMEOUT_MS = 10_000
 export const CONNECT_RETRY_DELAYS_MS: readonly number[] = [250, 750, 2000]
 export const BUILD_CONNECT_RETRY_DELAYS_MS: readonly number[] = [250, 750, 2000, 4000, 8000]
 
-/** 지금 쓸 재시도 간격. next build는 작업 프로세스를 띄우기 전에 NEXT_PHASE를 정한다. */
+/** next build 중인지. next build는 페이지를 만드는 작업 프로세스를 띄우기 전에 NEXT_PHASE를 정한다. */
+export function isBuildPhase(phase = process.env.NEXT_PHASE): boolean {
+  return phase === 'phase-production-build'
+}
+
+/** 지금 쓸 재시도 간격. */
 export function connectRetryDelays(phase = process.env.NEXT_PHASE): readonly number[] {
-  return phase === 'phase-production-build' ? BUILD_CONNECT_RETRY_DELAYS_MS : CONNECT_RETRY_DELAYS_MS
+  return isBuildPhase(phase) ? BUILD_CONNECT_RETRY_DELAYS_MS : CONNECT_RETRY_DELAYS_MS
 }
 
 export type Item = {
@@ -128,18 +133,28 @@ export class ApiError extends Error {
 /**
  * 한 프로세스가 백엔드에 동시에 보내는 요청 수의 상한.
  *
- * 빌드는 병원 수백 곳의 페이지를 여러 작업 프로세스(CPU 수만큼)에서 한꺼번에 만든다. 상한이 없으면
- * 백엔드가 요청마다 DB 연결을 열다가 PostgreSQL의 연결 한도(기본 100)를 넘겨 500을 돌려주거나,
- * 대기열이 짧은 개발 서버가 연결을 거절한다. 작업 프로세스가 8개면 동시에 최대 24개가 나간다.
+ * 상한이 없으면 백엔드가 요청마다 DB 연결을 열다가 PostgreSQL의 연결 한도(기본 100)를 넘겨 500을
+ * 돌려주거나, 대기열이 짧은 개발 서버가 연결을 거절한다.
+ *
+ * - 운영 중: 3개.
+ * - 빌드 중: 1개. 빌드는 작업 프로세스를 CPU 수만큼(이 PC는 12개) 띄워 한꺼번에 페이지를 만든다.
+ *   Django 개발 서버는 새 연결이 동시에 12개를 넘으면 나머지를 거절한다(2026-11-18 측정: 24개에 12건 거절).
+ *   프로세스당 3개면 36개가 나가서, 재시도도 다른 요청과 계속 겹쳐 빌드가 가끔 실패했다.
  */
 export const MAX_CONCURRENT_REQUESTS = 3
+export const BUILD_MAX_CONCURRENT_REQUESTS = 1
+
+/** 지금 쓸 동시 요청 상한. */
+export function maxConcurrentRequests(phase = process.env.NEXT_PHASE): number {
+  return isBuildPhase(phase) ? BUILD_MAX_CONCURRENT_REQUESTS : MAX_CONCURRENT_REQUESTS
+}
 
 let activeRequests = 0
 const waitingRequests: (() => void)[] = []
 
-/** 동시에 MAX_CONCURRENT_REQUESTS개까지만 실행한다. 넘치면 앞의 요청이 끝날 때까지 기다린다. */
+/** 동시에 maxConcurrentRequests()개까지만 실행한다. 넘치면 앞의 요청이 끝날 때까지 기다린다. */
 async function withRequestSlot<T>(task: () => Promise<T>): Promise<T> {
-  if (activeRequests >= MAX_CONCURRENT_REQUESTS) {
+  if (activeRequests >= maxConcurrentRequests()) {
     // 자리를 넘겨받을 때는 activeRequests가 이미 이 요청 몫으로 세어져 있다.
     await new Promise<void>((resolve) => waitingRequests.push(resolve))
   } else {

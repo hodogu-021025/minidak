@@ -31,8 +31,12 @@
 }
 
 html {
-  /* 시니어 대상: 본문 기본 18px. rem 단위가 모두 이 값을 따른다. */
-  font-size: 18px;
+  /*
+    시니어 대상: 본문 기본 18px. rem 단위가 모두 이 값을 따른다.
+    px로 고정하지 않고 비율(16px × 112.5%)로 둔다. 브라우저에서 기본 글자 크기를 키운 사람에게는
+    그만큼 커진다. px로 고정하면 그 설정이 무시된다.
+  */
+  font-size: 112.5%;
 }
 
 body {
@@ -43,6 +47,11 @@ body {
   /* 한글은 단어 중간에서 줄이 바뀌지 않게 한다. */
   word-break: keep-all;
   overflow-wrap: anywhere;
+}
+
+h1,
+h2 {
+  text-wrap: balance;
 }
 
 /* 초점 표시: 남색 2px, 요소에서 2px 띄움. 움직이지 않고 바로 나타난다. */
@@ -96,11 +105,13 @@ body {
     align-items: center;
     justify-content: center;
     min-height: 48px;
-    padding: 0 24px;
+    /* 좁은 화면이나 큰 글자에서 두 줄이 되어도 위아래가 붙지 않고 가운데로 모인다. */
+    padding: 10px 24px;
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
     font-weight: 500;
     line-height: 1.2;
+    text-align: center;
     cursor: pointer;
     transition:
       background-color 120ms var(--ease-ui),
@@ -269,6 +280,26 @@ body {
     animation: pending-pulse 800ms ease-in-out 270ms infinite alternate;
   }
 
+  /*
+    병원 상세의 행동 버튼 막대. 좁은 화면에서는 화면 아래에 붙여서, 가격이 여러 줄이어도 버튼이 항상 보인다.
+    제자리(가격 아래)까지 내려가면 붙지 않고 그 자리에 놓인다. 양옆은 화면 끝까지 흰 바탕을 깐다.
+
+    화면 높이가 글자 크기의 40배(40em)보다 작으면 붙이지 않는다. 미디어 쿼리의 em은 브라우저 기본 글자
+    크기를 따르므로, 글자를 키운 사람에게는 막대가 화면을 많이 가리기 전에 붙지 않게 된다.
+    (기본 16px: 640px 이상이면 붙음. 130%: 832px 이상. 아이폰 SE 667px은 기본 크기에서만 붙음.)
+  */
+  @media (max-width: 63.99rem) and (min-height: 40em) {
+    .action-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+      margin-inline: calc(-1 * var(--gut));
+      padding: 0.75rem var(--gut) max(0.75rem, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--color-line);
+      background: var(--color-bg);
+    }
+  }
+
   /* 접었다 펴는 목록(<details>). 기본 세모 표시 대신 방향이 바뀌는 화살표를 쓴다. */
   .disclosure > summary {
     list-style: none;
@@ -322,6 +353,25 @@ body {
       -12px 0 0 var(--pressed),
       12px 0 0 var(--pressed);
     transition-duration: 90ms;
+  }
+  /* 가격 칸. 정렬은 여기서만 정한다(Tailwind 유틸리티를 쓰면 아래 좁은 화면 규칙보다 앞선다). */
+  .row-price {
+    text-align: right;
+  }
+  /*
+    375px보다 좁은 화면(갤럭시 보급형 360px, 320px)에서는 가격을 이름 아래로 내린다.
+    옆에 두면 이름 칸이 4~5글자 폭이 되어 병원 이름이 여러 번 꺾인다.
+    기준을 em으로 둔다. 미디어 쿼리의 em은 브라우저 기본 글자 크기를 따르므로, 글자를 키운 사람은
+    더 넓은 화면에서도 이 배치가 된다(200%면 750px 미만).
+  */
+  @media (max-width: 23.43em) {
+    .row-link {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 8px;
+    }
+    .row-link > .row-price {
+      text-align: left;
+    }
   }
   .row-name {
     font-weight: 500;

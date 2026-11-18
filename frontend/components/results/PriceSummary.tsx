@@ -33,9 +33,9 @@ export default function PriceSummary({
       </p>
       <dl className="mt-4">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-baseline justify-between gap-4 border-b border-line py-4">
-            <dt>{row.label}</dt>
-            <dd className="text-right tabular-nums">
+          <div key={row.label} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line py-4">
+            <dt className="whitespace-nowrap">{row.label}</dt>
+            <dd className="ml-auto text-right tabular-nums">
               <span className="block text-2xl font-medium tracking-tight">
                 {multiDose && <span className="text-base font-normal">1회 </span>}
                 {formatWon(row.perDose)}

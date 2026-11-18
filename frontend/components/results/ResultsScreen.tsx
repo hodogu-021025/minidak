@@ -31,7 +31,7 @@ export default async function ResultsScreen({ vaccine, district }: { vaccine: Va
   const empty = summary.count === 0
 
   return (
-    <div className="wrap grid gap-x-6 gap-y-10 py-10 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:py-14">
+    <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-10 py-10 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:py-14">
       <div className="lg:col-span-5">
         <h1 className="text-3xl font-normal tracking-tight sm:text-4xl">
           {area} {vaccine.label} 가격
@@ -72,7 +72,7 @@ export default async function ResultsScreen({ vaccine, district }: { vaccine: Va
               {area}에는 {vaccine.label} 가격을 보고한 병원이 없습니다.
             </p>
             {district && (
-              <Link href={resultPath(vaccine)} className="btn btn-primary mt-6">
+              <Link href={resultPath(vaccine)} className="btn btn-primary mt-6 w-full sm:w-auto">
                 서울 전체 {vaccine.label} 가격 보기
                 <LinkPending />
               </Link>

@@ -40,7 +40,7 @@ export default async function Home() {
   const fetchedAt = latestFetchedAt(data.map(({ prices }) => prices.fetched_at))
 
   return (
-    <div className="wrap grid gap-x-6 gap-y-10 py-10 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:py-14">
+    <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-10 py-10 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:py-14">
       <div className="lg:col-span-5">
         <h1 className="text-3xl font-normal tracking-tight sm:text-4xl">{TITLE}</h1>
         {hospitalCount > 0 && (

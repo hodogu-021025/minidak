@@ -30,6 +30,8 @@ export default function DistrictGrid({
               {count > 0 || isCurrent ? (
                 <Link
                   href={resultPath(vaccine, district)}
+                  // 미리 받지 않는다. 25개 구를 한꺼번에 받으면 약 600KB인데, 누르는 구는 하나다.
+                  prefetch={false}
                   className="chip chip-stack"
                   aria-current={isCurrent ? 'page' : undefined}
                 >

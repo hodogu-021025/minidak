@@ -1,3 +1,4 @@
+import PriceText from '@/components/PriceText'
 import type { Summary } from '@/lib/api'
 import { dosePriceLines, formatDay, formatWon } from '@/lib/format'
 import type { VaccinePrice } from '@/lib/hospital'
@@ -25,20 +26,24 @@ export default function HospitalPrices({ rows, districtName }: { rows: readonly 
             return (
               <div
                 key={vaccine.slug}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 border-b border-line py-4"
+                className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-line py-4"
               >
                 <dt className="text-lg font-medium">{vaccine.label}</dt>
-                <dd className="text-right tabular-nums">
-                  <span className="block text-2xl font-medium tracking-tight whitespace-nowrap">
+                <dd className="ml-auto text-right tabular-nums">
+                  <span className="block text-2xl font-medium tracking-tight">
                     {lines.total !== null && <span className="text-base font-normal">1회 </span>}
-                    {lines.perDose}
+                    <PriceText text={lines.perDose} />
                   </span>
-                  {lines.total !== null && <span className="block whitespace-nowrap">{lines.total}</span>}
+                  {lines.total !== null && (
+                    <span className="block">
+                      <PriceText text={lines.total} />
+                    </span>
+                  )}
                 </dd>
-                <dd className="col-span-2 mt-1 tabular-nums">
+                <dd className="mt-1 basis-full tabular-nums">
                   <DistrictReference summary={districtSummary} districtName={districtName} multiDose={doses > 1} />
                 </dd>
-                <dd className="col-span-2 text-sm tabular-nums">
+                <dd className="basis-full text-sm tabular-nums">
                   {doses}회 접종 · {formatDay(price.effective_from)}부터 적용
                 </dd>
               </div>
@@ -64,8 +69,11 @@ function DistrictReference({
   if (summary.count <= 1) return <>{districtName}에서는 이 병원만 보고한 백신입니다.</>
   return (
     <>
-      {districtName} {summary.count}곳 가운데 가격 {multiDose && '1회 '}
-      {formatWon(summary.median)}
+      {districtName} {summary.count}곳 가운데 가격{' '}
+      <span className="whitespace-nowrap">
+        {multiDose && '1회 '}
+        {formatWon(summary.median)}
+      </span>
     </>
   )
 }

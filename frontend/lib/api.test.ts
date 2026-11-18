@@ -12,7 +12,9 @@ import {
   BUILD_CONNECT_RETRY_DELAYS_MS,
   CONNECT_RETRY_DELAYS_MS,
   connectRetryDelays,
+  BUILD_MAX_CONCURRENT_REQUESTS,
   MAX_CONCURRENT_REQUESTS,
+  maxConcurrentRequests,
   REQUEST_TIMEOUT_MS,
   apiGet,
   getDistricts,
@@ -134,6 +136,12 @@ describe('apiGet', () => {
 
     fetchMock.mockResolvedValue(jsonResponse({ ok: true }))
     await expect(apiGet('/api/items/')).resolves.toEqual({ ok: true })
+  })
+
+  it('빌드 중에는 동시 요청을 1개로 줄인다', () => {
+    expect(maxConcurrentRequests('phase-production-build')).toBe(BUILD_MAX_CONCURRENT_REQUESTS)
+    expect(BUILD_MAX_CONCURRENT_REQUESTS).toBe(1)
+    expect(maxConcurrentRequests(undefined)).toBe(MAX_CONCURRENT_REQUESTS)
   })
 
   it('빌드 중에는 연결 재시도를 더 오래 한다', () => {

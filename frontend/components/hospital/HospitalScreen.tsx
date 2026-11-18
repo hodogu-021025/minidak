@@ -22,7 +22,7 @@ export default async function HospitalScreen({ hospital }: { hospital: HospitalD
   const note = contactNote(hospital)
 
   return (
-    <div className="wrap grid gap-x-6 gap-y-8 py-10 lg:grid-cols-12 lg:grid-rows-[auto_auto_auto_1fr] lg:py-14">
+    <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-8 py-10 lg:grid-cols-12 lg:grid-rows-[auto_auto_auto_1fr] lg:py-14">
       <div className="lg:col-span-5">
         <BackLink fallback={defaultBackLink(hospital, prices)} />
         <h1 className="mt-2 text-3xl font-normal tracking-tight sm:text-4xl">{hospital.name}</h1>
@@ -36,11 +36,8 @@ export default async function HospitalScreen({ hospital }: { hospital: HospitalD
         <HospitalPrices rows={rows} districtName={hospital.sggu_name} />
       </div>
 
-      {/*
-        좁은 화면에서는 버튼을 화면 아래에 붙여 둔다. 가격이 여러 줄이어도 버튼이 항상 보인다.
-        제자리(가격 아래)까지 내려가면 붙지 않고 그 자리에 놓인다. 양옆은 화면 끝까지 흰 바탕을 깐다.
-      */}
-      <section className="border-line bg-bg max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:-mx-(--gut) max-lg:border-t max-lg:px-(--gut) max-lg:pt-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:col-span-5 lg:row-start-2">
+      {/* 좁은 화면에서는 버튼을 화면 아래에 붙여 둔다. 조건과 모양은 globals.css의 .action-bar. */}
+      <section className="action-bar lg:col-span-5 lg:row-start-2">
         <h2 className="sr-only">위치와 연락처</h2>
         <HospitalActions
           hospital={{
