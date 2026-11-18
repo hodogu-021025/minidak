@@ -16,6 +16,18 @@ import { serverApiBaseUrl } from './config'
 /** 백엔드가 이 시간 안에 응답하지 않으면 실패로 본다. */
 export const REQUEST_TIMEOUT_MS = 10_000
 
+/**
+ * 연결 자체가 안 될 때 다시 시도하기 전에 기다리는 시간(ms). 이 횟수만큼 다시 시도한다.
+ *
+ * 빌드는 수백 페이지를 한꺼번에 만들면서 백엔드에 요청을 몰아 보낸다. 대기열이 짧은 서버
+ * (특히 Django 개발 서버)는 그 순간 연결을 거절하는데, 잠깐 뒤에는 받는다.
+ * 응답이 늦는 경우(시간 초과)와 오류 응답은 다시 시도하지 않는다.
+ *
+ * 너무 길게 잡지 않는다. 미리 만들어 두지 않은 페이지(새로 생긴 병원)는 첫 방문자가 완성될 때까지
+ * 기다리는데, 백엔드가 꺼져 있으면 이 시간을 다 기다린 뒤에야 오류 화면을 본다. 지금 값으로 최대 약 6초.
+ */
+export const CONNECT_RETRY_DELAYS_MS: readonly number[] = [250, 750, 2000]
+
 export type Item = {
   code: string
   name: string
@@ -107,10 +119,40 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * 한 프로세스가 백엔드에 동시에 보내는 요청 수의 상한.
+ *
+ * 빌드는 병원 수백 곳의 페이지를 여러 작업 프로세스(CPU 수만큼)에서 한꺼번에 만든다. 상한이 없으면
+ * 백엔드가 요청마다 DB 연결을 열다가 PostgreSQL의 연결 한도(기본 100)를 넘겨 500을 돌려주거나,
+ * 대기열이 짧은 개발 서버가 연결을 거절한다. 작업 프로세스가 8개면 동시에 최대 24개가 나간다.
+ */
+export const MAX_CONCURRENT_REQUESTS = 3
+
+let activeRequests = 0
+const waitingRequests: (() => void)[] = []
+
+/** 동시에 MAX_CONCURRENT_REQUESTS개까지만 실행한다. 넘치면 앞의 요청이 끝날 때까지 기다린다. */
+async function withRequestSlot<T>(task: () => Promise<T>): Promise<T> {
+  if (activeRequests >= MAX_CONCURRENT_REQUESTS) {
+    // 자리를 넘겨받을 때는 activeRequests가 이미 이 요청 몫으로 세어져 있다.
+    await new Promise<void>((resolve) => waitingRequests.push(resolve))
+  } else {
+    activeRequests += 1
+  }
+  try {
+    return await task()
+  } finally {
+    const next = waitingRequests.shift()
+    if (next) next()
+    else activeRequests -= 1
+  }
+}
+
 type Params = Record<string, string | undefined>
 
 /**
  * GET 요청을 보내고 JSON을 돌려준다. 404면 null, 그 밖의 실패는 ApiError를 던진다.
+ * 연결이 안 되면 CONNECT_RETRY_DELAYS_MS에 따라 몇 번 다시 시도한다.
  * 캐시는 호출하는 쪽 함수가 정한다.
  */
 export async function apiGet<T>(path: string, params: Params = {}): Promise<T | null> {
@@ -120,17 +162,28 @@ export async function apiGet<T>(path: string, params: Params = {}): Promise<T | 
   }
 
   let response: Response
-  try {
-    response = await fetch(url, {
-      headers: { Accept: 'application/json' },
-      // 시간 제한이 없으면 백엔드가 멈췄을 때 빌드가 엉뚱한 "캐시 시간 초과" 오류로 실패한다.
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    })
-  } catch (error) {
-    if (error instanceof Error && error.name === 'TimeoutError') {
-      throw new ApiError(`백엔드 응답 없음 (${REQUEST_TIMEOUT_MS / 1000}초): ${url.pathname}`)
+  for (let attempt = 0; ; attempt++) {
+    try {
+      response = await withRequestSlot(() =>
+        fetch(url, {
+          headers: { Accept: 'application/json' },
+          // 시간 제한이 없으면 백엔드가 멈췄을 때 빌드가 엉뚱한 "캐시 시간 초과" 오류로 실패한다.
+          // 차례를 기다리는 시간은 세지 않도록 요청을 보낼 때 건다.
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        }),
+      )
+      break
+    } catch (error) {
+      if (error instanceof Error && error.name === 'TimeoutError') {
+        throw new ApiError(`백엔드 응답 없음 (${REQUEST_TIMEOUT_MS / 1000}초): ${url.pathname}`)
+      }
+      const delay = CONNECT_RETRY_DELAYS_MS[attempt]
+      if (delay === undefined) {
+        throw new ApiError(`백엔드에 연결할 수 없음: ${url.pathname} (${(error as Error).message})`)
+      }
+      // 여러 요청이 같은 순간에 다시 몰리지 않도록 기다리는 시간을 조금씩 다르게 한다.
+      await new Promise((resolve) => setTimeout(resolve, delay * (1 + Math.random())))
     }
-    throw new ApiError(`백엔드에 연결할 수 없음: ${url.pathname} (${(error as Error).message})`)
   }
 
   if (response.status === 404) return null

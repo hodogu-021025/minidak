@@ -91,7 +91,14 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
-    'default': dj_database_url.parse(os.environ['DATABASE_URL'], conn_max_age=60),
+    # 연결을 요청 사이에 재사용하는 시간(초). 기본은 0(요청이 끝나면 닫음)이다.
+    # 개발 서버(runserver)는 요청마다 스레드를 새로 만들기 때문에, 재사용을 켜면 끝난 스레드의 연결이
+    # 닫히지 않고 쌓여서 프론트 빌드처럼 요청이 몰릴 때 PostgreSQL의 연결 한도를 넘긴다.
+    # 작업 프로세스 수가 고정된 배포 서버(gunicorn 등)에서만 60 정도로 켠다.
+    'default': dj_database_url.parse(
+        os.environ['DATABASE_URL'],
+        conn_max_age=int(os.environ.get('DJANGO_DB_CONN_MAX_AGE', '0')),
+    ),
 }
 
 

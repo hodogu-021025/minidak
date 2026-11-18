@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 
+import LinkPending from '@/components/LinkPending'
 import type { HospitalRow } from '@/lib/api'
 import { dosePriceLines } from '@/lib/format'
 import { filterByType, hospitalTypeGroups } from '@/lib/results'
@@ -75,6 +76,7 @@ export default function HospitalList({
                   </span>
                   {price.total !== null && <span className="block whitespace-nowrap">{price.total}</span>}
                 </span>
+                <LinkPending />
               </Link>
             </li>
           )

@@ -7,7 +7,7 @@
 ## 현재 상태
 
 - 백엔드: DB 모델, 가격 수집 명령, 조회·이용 기록 API, 테스트
-- 프론트엔드: 홈(백신과 구 고르기)과 결과 화면(구별, 서울 전체). 병원 상세는 아직 없음. 자세한 내용은 [frontend/README.md](frontend/README.md)
+- 프론트엔드: 홈(백신과 구 고르기), 결과 화면(구별, 서울 전체), 병원 상세. 이용 기록 연결은 아직 없음. 자세한 내용은 [frontend/README.md](frontend/README.md)
 
 ## 구조
 
@@ -52,6 +52,8 @@ python -m venv .venv
 .venv/Scripts/python manage.py migrate
 .venv/Scripts/python manage.py sync_prices
 ```
+
+`DJANGO_DB_CONN_MAX_AGE`(DB 연결을 재사용하는 시간)는 로컬에서 0으로 둔다. 개발 서버는 요청마다 스레드를 새로 만들어서, 재사용을 켜면 닫히지 않은 연결이 쌓인다. 프론트 빌드처럼 요청이 몰리면 PostgreSQL의 연결 한도(100)를 넘겨 500 오류가 난다. 작업 프로세스 수가 고정된 배포 서버에서만 60 정도로 켠다.
 
 ## 명령
 

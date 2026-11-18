@@ -292,6 +292,7 @@ body {
 
   /* 병원 목록의 한 줄. 줄 전체가 링크이고, 줄마다 아래에 선 하나로 닫는다. */
   .row-link {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 16px;

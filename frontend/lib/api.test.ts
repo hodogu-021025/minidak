@@ -7,7 +7,17 @@ vi.mock('server-only', () => ({}))
 
 import { cacheLife } from 'next/cache'
 
-import { ApiError, REQUEST_TIMEOUT_MS, apiGet, getDistricts, getHospital, getItems, getPrices } from './api'
+import {
+  ApiError,
+  CONNECT_RETRY_DELAYS_MS,
+  MAX_CONCURRENT_REQUESTS,
+  REQUEST_TIMEOUT_MS,
+  apiGet,
+  getDistricts,
+  getHospital,
+  getItems,
+  getPrices,
+} from './api'
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -94,9 +104,87 @@ describe('apiGet', () => {
     timeout.mockRestore()
   })
 
-  it('연결 실패도 ApiError', async () => {
-    fetchMock.mockRejectedValue(new TypeError('fetch failed'))
-    await expect(apiGet('/api/items/')).rejects.toThrow(/연결할 수 없음/)
+  it('동시에 보내는 요청 수를 상한 아래로 묶고, 기다린 요청도 모두 보낸다', async () => {
+    let running = 0
+    let peak = 0
+    fetchMock.mockImplementation(async () => {
+      running += 1
+      peak = Math.max(peak, running)
+      await new Promise((resolve) => setTimeout(resolve, 5))
+      running -= 1
+      return jsonResponse({ ok: true })
+    })
+
+    const total = MAX_CONCURRENT_REQUESTS * 4
+    const results = await Promise.all(Array.from({ length: total }, (_, i) => apiGet(`/api/hospitals/${i + 1}/`)))
+
+    expect(results).toHaveLength(total)
+    expect(fetchMock).toHaveBeenCalledTimes(total)
+    expect(peak).toBe(MAX_CONCURRENT_REQUESTS)
+  })
+
+  it('실패한 요청도 자리를 돌려준다', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({}, 500))
+    const failures = await Promise.allSettled(
+      Array.from({ length: MAX_CONCURRENT_REQUESTS * 2 }, () => apiGet('/api/items/')),
+    )
+    expect(failures.every((f) => f.status === 'rejected')).toBe(true)
+
+    fetchMock.mockResolvedValue(jsonResponse({ ok: true }))
+    await expect(apiGet('/api/items/')).resolves.toEqual({ ok: true })
+  })
+
+  describe('연결 실패', () => {
+    beforeEach(() => vi.useFakeTimers())
+    afterEach(() => vi.useRealTimers())
+
+    it('잠깐 뒤에 연결되면 그 응답을 돌려준다', async () => {
+      fetchMock
+        .mockRejectedValueOnce(new TypeError('fetch failed'))
+        .mockRejectedValueOnce(new TypeError('fetch failed'))
+        .mockResolvedValue(jsonResponse({ ok: true }))
+
+      const result = apiGet('/api/items/')
+      await vi.runAllTimersAsync()
+
+      await expect(result).resolves.toEqual({ ok: true })
+      expect(fetchMock).toHaveBeenCalledTimes(3)
+    })
+
+    it('정해진 횟수만큼 다시 시도하고도 안 되면 ApiError', async () => {
+      fetchMock.mockRejectedValue(new TypeError('fetch failed'))
+
+      const result = apiGet('/api/items/').catch((e: unknown) => e)
+      await vi.runAllTimersAsync()
+
+      const error = (await result) as ApiError
+      expect(error).toBeInstanceOf(ApiError)
+      expect(error.message).toMatch(/연결할 수 없음/)
+      expect(fetchMock).toHaveBeenCalledTimes(1 + CONNECT_RETRY_DELAYS_MS.length)
+    })
+
+    it('다시 시도할 때마다 시간 제한을 새로 건다', async () => {
+      fetchMock.mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValue(jsonResponse({}))
+
+      const result = apiGet('/api/items/')
+      await vi.runAllTimersAsync()
+      await result
+
+      const signals = fetchMock.mock.calls.map((call) => (call[1] as RequestInit).signal)
+      expect(signals).toHaveLength(2)
+      expect(signals[0]).not.toBe(signals[1])
+    })
+
+    it('시간 초과와 오류 응답은 다시 시도하지 않는다', async () => {
+      fetchMock.mockRejectedValueOnce(new DOMException('timeout', 'TimeoutError'))
+      await expect(apiGet('/api/items/')).rejects.toThrow(/응답 없음/)
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+
+      fetchMock.mockReset()
+      fetchMock.mockResolvedValue(jsonResponse({}, 500))
+      await expect(apiGet('/api/items/')).rejects.toBeInstanceOf(ApiError)
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
   })
 })
 
