@@ -27,10 +27,9 @@ export default function VaccinePicker({ vaccines }: { vaccines: readonly Vaccine
         <legend className="w-full">
           <h2 className="text-2xl font-medium tracking-tight">1. 백신 고르기</h2>
         </legend>
-        <div className="mt-4 grid gap-2 sm:grid-cols-3">
+        <div className="mt-4 grid gap-2">
           {vaccines.map((vaccine) => (
-            // 좁은 화면에서는 이름과 설명을 한 줄에, 세 칸으로 나란히 놓일 때는 두 줄로 쌓는다.
-            <label key={vaccine.slug} className="choice sm:flex-col sm:items-start sm:justify-center">
+            <label key={vaccine.slug} className="choice">
               <input
                 type="radio"
                 name={groupName}
@@ -57,7 +56,7 @@ export default function VaccinePicker({ vaccines }: { vaccines: readonly Vaccine
         </p>
         {selected && (
           <>
-            <Link href={resultPath(selected)} className="btn btn-primary mt-4 w-full sm:w-auto">
+            <Link href={resultPath(selected)} className="btn btn-primary mt-4 w-full">
               서울 전체 {selected.label} 가격 보기
               <LinkPending />
             </Link>

@@ -15,7 +15,7 @@ export type ActionHospital = Pick<HospitalDetail, 'id' | 'name' | 'sido_name' | 
  * - 지도는 항상 나온다. 좌표가 없어서 카카오맵 검색 결과로 보낸다.
  * - 전화와 홈페이지는 값이 있을 때만 나온다.
  * - 주 버튼(주황)은 지도 하나다.
- * - 좁은 화면에서는 버튼들이 한 줄을 나눠 채운다. 한 줄에 다 들어가지 않으면 줄마다 꽉 채워 쌓인다.
+ * - 버튼들이 한 줄을 나눠 채운다. 한 줄에 다 들어가지 않으면 줄마다 꽉 채워 쌓인다.
  * - 기록은 링크 이동을 막거나 늦추지 않는다. 지도와 홈페이지는 새 창으로 열린다.
  */
 export default function HospitalActions({ hospital }: { hospital: ActionHospital }) {
@@ -34,12 +34,12 @@ export default function HospitalActions({ hospital }: { hospital: ActionHospital
   }
 
   return (
-    <div className="flex flex-wrap gap-2 lg:flex-col">
+    <div className="flex flex-wrap gap-2">
       <a
         href={mapSearchUrl(hospital)}
         target="_blank"
         rel="noopener noreferrer"
-        className="btn btn-primary grow whitespace-nowrap max-lg:px-4 lg:grow-0"
+        className="btn btn-primary grow px-4 whitespace-nowrap"
         {...recordOn('click_map')}
       >
         {/* 375px 폭 휴대폰에서도 홈페이지 버튼과 한 줄에 들어가는 길이로 둔다. */}
@@ -49,7 +49,7 @@ export default function HospitalActions({ hospital }: { hospital: ActionHospital
       {tel && (
         <a
           href={tel}
-          className="btn btn-secondary grow whitespace-nowrap max-lg:px-4 lg:grow-0 tabular-nums"
+          className="btn btn-secondary grow px-4 whitespace-nowrap tabular-nums"
           {...recordOn('click_call')}
         >
           전화 걸기 {hospital.phone}
@@ -60,7 +60,7 @@ export default function HospitalActions({ hospital }: { hospital: ActionHospital
           href={homepage}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn btn-secondary grow whitespace-nowrap max-lg:px-4 lg:grow-0"
+          className="btn btn-secondary grow px-4 whitespace-nowrap"
           {...recordOn('click_homepage')}
         >
           홈페이지 열기

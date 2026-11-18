@@ -22,8 +22,7 @@ export const metadata: Metadata = pageMetadata({
 
 /**
  * 홈. 백신과 구를 골라 결과 화면으로 보낸다. 가격은 여기서 보여주지 않는다.
- * 넓은 화면에서는 왼쪽에 제목과 알아둘 점, 오른쪽에 고르는 칸을 둔다.
- * 좁은 화면에서는 제목 → 고르는 칸 → 알아둘 점 순으로 쌓인다.
+ * 한 단으로 제목 → 고르는 칸 → 알아둘 점 순으로 쌓인다.
  */
 export default async function Home() {
   const data = await Promise.all(
@@ -40,9 +39,9 @@ export default async function Home() {
   const fetchedAt = latestFetchedAt(data.map(({ prices }) => prices.fetched_at))
 
   return (
-    <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-10 py-10 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:py-14">
-      <div className="lg:col-span-5">
-        <h1 className="text-3xl font-normal tracking-tight sm:text-4xl">{TITLE}</h1>
+    <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-y-10 py-10">
+      <div>
+        <h1 className="text-3xl font-normal tracking-tight">{TITLE}</h1>
         {hospitalCount > 0 && (
           <p className="mt-4 text-lg">
             서울 병원 {hospitalCount}곳의 가격을 낮은 순으로 보여줍니다. 건강보험심사평가원 자료
@@ -51,11 +50,11 @@ export default async function Home() {
         )}
       </div>
 
-      <div className="lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1">
+      <div>
         <VaccinePicker vaccines={vaccines} />
       </div>
 
-      <div className="lg:col-span-5 lg:row-start-2">
+      <div>
         <Notice fetchedAt={fetchedAt} />
       </div>
 

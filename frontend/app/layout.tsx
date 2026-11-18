@@ -40,36 +40,39 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="ko" className={`${onest.variable} ${notoSansKr.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
-        <header className="relative border-b border-line">
-          <div className="wrap flex min-h-16 items-center justify-between gap-4">
-            <a href="#main" className="skip-link">
-              본문으로 건너뛰기
-            </a>
-            <Link href="/" className="flex min-h-12 items-center gap-2 text-xl font-medium tracking-tight">
-              <span aria-hidden="true" className="size-2.5 rounded-full bg-accent" />
-              {SITE_NAME}
-            </Link>
-            <Link href="/" className="link flex min-h-12 items-center">
-              백신·구 다시 고르기
-            </Link>
-          </div>
-        </header>
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <footer className="border-t border-line">
-          <div className="wrap space-y-2 py-8 text-sm text-muted">
-            <p>
-              가격 출처: 건강보험심사평가원 비급여 진료비 정보 (공공데이터포털, 공공누리 제1유형)
-            </p>
-            <p>
-              이용 통계를 위해 익명 방문 번호를 이 브라우저에 저장합니다. 이름, 연락처, 접속 주소는 이용 기록에
-              남기지 않습니다.
-            </p>
-          </div>
-        </footer>
+    <html lang="ko" className={`${onest.variable} ${notoSansKr.variable} antialiased`}>
+      <body>
+        {/* 앱 화면 틀(globals.css의 .app). 넓은 화면에서도 휴대폰 폭으로 가운데에 놓인다. */}
+        <div className="app">
+          <header className="relative border-b border-line">
+            <div className="wrap flex min-h-16 items-center justify-between gap-4">
+              <a href="#main" className="skip-link">
+                본문으로 건너뛰기
+              </a>
+              <Link href="/" className="flex min-h-12 items-center gap-2 text-xl font-medium tracking-tight">
+                <span aria-hidden="true" className="size-2.5 rounded-full bg-accent" />
+                {SITE_NAME}
+              </Link>
+              <Link href="/" className="link flex min-h-12 items-center">
+                백신·구 다시 고르기
+              </Link>
+            </div>
+          </header>
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <footer className="border-t border-line">
+            <div className="wrap space-y-2 py-8 text-sm text-muted">
+              <p>
+                가격 출처: 건강보험심사평가원 비급여 진료비 정보 (공공데이터포털, 공공누리 제1유형)
+              </p>
+              <p>
+                이용 통계를 위해 익명 방문 번호를 이 브라우저에 저장합니다. 이름, 연락처, 접속 주소는 이용 기록에
+                남기지 않습니다.
+              </p>
+            </div>
+          </footer>
+        </div>
       </body>
     </html>
   )

@@ -6,7 +6,7 @@ import { formatFetchedDate } from '@/lib/format'
  */
 export default function Notice({ fetchedAt }: { fetchedAt: string | null }) {
   return (
-    <section className="rounded-lg bg-surface p-5 sm:p-6">
+    <section className="rounded-lg bg-surface p-5">
       <h2 className="text-2xl font-medium tracking-tight">
         가격을 볼 때 알아둘 점
       </h2>

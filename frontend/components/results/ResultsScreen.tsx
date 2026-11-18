@@ -15,8 +15,7 @@ import PriceSummary from './PriceSummary'
 
 /**
  * 결과 화면. 구별 페이지와 서울 전체 페이지가 함께 쓴다.
- * 넓은 화면에서는 왼쪽에 제목·요약·알아둘 점, 오른쪽에 병원 목록을 둔다.
- * 좁은 화면에서는 제목 → 요약 → 목록 → 알아둘 점 순으로 쌓인다.
+ * 한 단으로 제목 → 요약 → 목록 → 알아둘 점 순으로 쌓인다.
  */
 export default async function ResultsScreen({ vaccine, district }: { vaccine: Vaccine; district?: District }) {
   const [prices, items, districtList] = await Promise.all([
@@ -31,9 +30,9 @@ export default async function ResultsScreen({ vaccine, district }: { vaccine: Va
   const empty = summary.count === 0
 
   return (
-    <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-10 py-10 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:py-14">
-      <div className="lg:col-span-5">
-        <h1 className="text-3xl font-normal tracking-tight sm:text-4xl">
+    <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-y-10 py-10">
+      <div>
+        <h1 className="text-3xl font-normal tracking-tight">
           {area} {vaccine.label} 가격
         </h1>
         {!empty && (
@@ -72,7 +71,7 @@ export default async function ResultsScreen({ vaccine, district }: { vaccine: Va
               {area}에는 {vaccine.label} 가격을 보고한 병원이 없습니다.
             </p>
             {district && (
-              <Link href={resultPath(vaccine)} className="btn btn-primary mt-6 w-full sm:w-auto">
+              <Link href={resultPath(vaccine)} className="btn btn-primary mt-6 w-full">
                 서울 전체 {vaccine.label} 가격 보기
                 <LinkPending />
               </Link>
@@ -96,7 +95,7 @@ export default async function ResultsScreen({ vaccine, district }: { vaccine: Va
       </div>
 
       {!empty && (
-        <section className="lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1">
+        <section>
           <h2 className="text-2xl font-medium tracking-tight">
             병원별 가격
           </h2>
@@ -106,7 +105,7 @@ export default async function ResultsScreen({ vaccine, district }: { vaccine: Va
         </section>
       )}
 
-      <div className="lg:col-span-5 lg:row-start-2">
+      <div>
         <Notice fetchedAt={fetchedAt} />
       </div>
 

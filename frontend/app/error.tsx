@@ -12,8 +12,8 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
   }, [error])
 
   return (
-    <div className="wrap py-10 lg:py-14">
-      <h1 className="text-3xl font-normal tracking-tight sm:text-4xl">가격 정보를 불러오지 못했습니다</h1>
+    <div className="wrap py-10">
+      <h1 className="text-3xl font-normal tracking-tight">가격 정보를 불러오지 못했습니다</h1>
       <p className="mt-4 text-lg">잠시 후 다시 시도해 주세요.</p>
       <button type="button" onClick={() => retry()} className="btn btn-primary mt-6">
         다시 시도
