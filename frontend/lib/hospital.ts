@@ -61,7 +61,7 @@ export function mapSearchQuery(hospital: Pick<HospitalDetail, 'name' | 'sido_nam
 }
 
 /**
- * 카카오맵 검색 결과 주소. 좌표가 없어서 병원 위치를 바로 찍지 못하고 검색 결과로 보낸다.
+ * 카카오맵 검색 결과 주소. 좌표로 위치만 찍는 대신 검색 결과로 보낸다. 검색 결과에 병원 정보(전화, 사진, 후기)가 함께 나온다.
  * 형식은 카카오맵이 공개한 링크 형식(/link/search/검색어)이다.
  */
 export function mapSearchUrl(hospital: Pick<HospitalDetail, 'name' | 'sido_name' | 'sggu_name'>): string {
@@ -180,4 +180,22 @@ export function hospitalDescription(
     .map(({ vaccine, price }) => `${vaccine.label} ${formatDosePrice(price, price.item.doses)}`)
     .join(', ')
   return `${place}의 대상포진 예방접종 가격. ${list}. 건강보험심사평가원 공개 자료.`
+}
+
+/**
+ * 화면에 쓸 짧은 주소. 첫 쉼표 앞(도로명 주소)만 쓴다.
+ * 예: '서울특별시 영등포구 경인로 841, 서울영등포동4가우체국 2,6,7,9~11층 (영등포동4가)' → '서울특별시 영등포구 경인로 841'
+ * 건물 이름, 층, 괄호 속 동 이름은 지도에서 볼 수 있다. 서울 271곳 모두 쉼표가 있고 쉼표 앞에 도로명과 번호가 있다(2026-11-24).
+ */
+export function shortAddress(address: string): string {
+  return address.split(',')[0].replace(/\s*\([^)]*\)\s*$/, '').trim()
+}
+
+/**
+ * 보다가 온 백신을 맨 앞으로 옮긴 순서. 나머지는 원래 순서(가나다순)를 지킨다.
+ * 보다가 온 백신이 없거나 목록에 없으면 원래 순서 그대로.
+ */
+export function contextFirst<T extends { slug: string }>(items: readonly T[], slug: string | undefined): T[] {
+  const first = items.find((item) => item.slug === slug)
+  return first ? [first, ...items.filter((item) => item !== first)] : [...items]
 }

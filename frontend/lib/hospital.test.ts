@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { HospitalItemPrice } from './api'
 import {
   contactNote,
+  contextFirst,
   contextBackLink,
   resultContextCodes,
   defaultBackLink,
@@ -14,6 +15,7 @@ import {
   mapSearchUrl,
   parseHospitalId,
   parseResultContext,
+  shortAddress,
   shouldGoBack,
   telHref,
   vaccinePrices,
@@ -265,5 +267,32 @@ describe('돌아가기를 뒤로 가기로 처리할지', () => {
     expect(shouldGoBack('/skyzoster/gangnam', null, origin)).toBe(false)
     expect(shouldGoBack('/skyzoster/gangnam', 'https://other.example/skyzoster/gangnam', origin)).toBe(false)
     expect(shouldGoBack('/skyzoster/gangnam', 'not a url', origin)).toBe(false)
+  })
+})
+
+describe('짧은 주소', () => {
+  it('첫 쉼표 앞의 도로명 주소만 쓴다', () => {
+    expect(shortAddress('서울특별시 영등포구 경인로 841, 서울영등포동4가우체국 2,6,7,9~11층 (영등포동4가)')).toBe(
+      '서울특별시 영등포구 경인로 841',
+    )
+    expect(shortAddress('서울특별시 강남구 봉은사로 612, (삼성동)')).toBe('서울특별시 강남구 봉은사로 612')
+  })
+
+  it('쉼표가 없으면 끝의 괄호만 뗀다', () => {
+    expect(shortAddress('서울특별시 중구 을지로 245 (을지로6가)')).toBe('서울특별시 중구 을지로 245')
+    expect(shortAddress('서울특별시 중구 을지로 245')).toBe('서울특별시 중구 을지로 245')
+  })
+})
+
+describe('보다가 온 백신을 맨 앞으로', () => {
+  const items = [{ slug: 'skyzoster' }, { slug: 'shingrix' }, { slug: 'zostavax' }]
+
+  it('보다가 온 백신을 맨 앞에 두고 나머지는 원래 순서', () => {
+    expect(contextFirst(items, 'zostavax').map((i) => i.slug)).toEqual(['zostavax', 'skyzoster', 'shingrix'])
+  })
+
+  it('없거나 모르는 백신이면 원래 순서', () => {
+    expect(contextFirst(items, undefined).map((i) => i.slug)).toEqual(['skyzoster', 'shingrix', 'zostavax'])
+    expect(contextFirst(items, 'nope').map((i) => i.slug)).toEqual(['skyzoster', 'shingrix', 'zostavax'])
   })
 })
