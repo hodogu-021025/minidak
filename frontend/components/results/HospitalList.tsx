@@ -34,16 +34,22 @@ export default function HospitalList({
 
   return (
     <div>
+      {/* 칸 높이(48px)는 그대로 두고 옆 여백만 줄인다. 390px 화면에서 한 줄에 세 칸이 들어가서, 서울 전체(일곱 칸)도 세 줄이다. */}
       {groups.length > 1 && (
-        <div role="group" aria-label="병원 종류로 거르기" className="flex flex-wrap gap-2">
-          <button type="button" className="chip" aria-pressed={selected === null} onClick={() => setSelected(null)}>
+        <div role="group" aria-label="병원 종류로 거르기" className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            className="chip gap-1 px-2"
+            aria-pressed={selected === null}
+            onClick={() => setSelected(null)}
+          >
             전체 <span className="tabular-nums">{hospitals.length}</span>
           </button>
           {groups.map((group) => (
             <button
               key={group.cl_cd}
               type="button"
-              className="chip"
+              className="chip gap-1 px-2"
               aria-pressed={selected === group.cl_cd}
               onClick={() => setSelected(group.cl_cd)}
             >

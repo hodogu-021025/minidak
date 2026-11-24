@@ -1,7 +1,7 @@
 /** 결과 화면에서 쓰는 계산. 화면 부품과 떼어 두어 따로 테스트한다. */
 
-import type { HospitalRow } from './api'
-import { formatFetchedDate, formatFetchedMonth } from './format'
+import type { HospitalRow, Summary } from './api'
+import { formatFetchedDate, formatFetchedMonth, formatWon, formatWonRange } from './format'
 import type { District, Vaccine } from './slugs'
 
 export type TypeGroup = {
@@ -63,4 +63,25 @@ export function resultDescription(
     return `${area}에는 ${vaccine.label} 예방접종 가격을 보고한 병원이 없습니다.${date}`
   }
   return `${area} 병원 ${count}곳의 ${vaccine.label} 예방접종 가격을 낮은 순으로 비교합니다. 건강보험심사평가원 공개 자료.${date}`
+}
+
+/** 지역 전체 가격 요약. range는 크게, median은 그 뒤에 작게 쓴다. */
+export type SummaryLine = {
+  /** 예: '1회 239,950~300,000원'. 1회 백신은 '1회'를 붙이지 않는다. */
+  range: string
+  /** 가운데 가격. 예: '250,000원'. 모든 병원이 같은 가격이면 null. */
+  median: string | null
+}
+
+/**
+ * 지역 전체 가격을 한 줄로. 예: '1회 239,950~300,000원, 가운데 가격 250,000원'
+ * 모든 병원이 같은 가격이면 그 가격 하나만 쓴다. 가장 낮은 곳은 목록 첫 줄에도 나오므로 요약은 한 줄이면 된다.
+ * 가격이 없으면 null.
+ */
+export function summaryLine(summary: Summary, doses: number): SummaryLine | null {
+  const { min, median, max } = summary
+  if (min === null || median === null || max === null) return null
+  const prefix = doses > 1 ? '1회 ' : ''
+  if (min === max) return { range: `${prefix}${formatWon(min)}`, median: null }
+  return { range: `${prefix}${formatWonRange(min, max)}`, median: formatWon(median) }
 }

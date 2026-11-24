@@ -10,13 +10,15 @@ export default function DistrictSwitcher({
   vaccine,
   district,
   options,
+  className,
 }: {
   vaccine: Vaccine
   district?: District
   options: readonly DistrictOption[]
+  className?: string
 }) {
   return (
-    <details className="disclosure">
+    <details className={className ? `disclosure ${className}` : 'disclosure'}>
       <summary className="link inline-flex min-h-12 cursor-pointer items-center gap-2">
         {district ? '다른 구 보기' : '구별 가격 보기'}
       </summary>

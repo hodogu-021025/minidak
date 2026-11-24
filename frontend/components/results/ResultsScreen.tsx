@@ -15,7 +15,8 @@ import PriceSummary from './PriceSummary'
 
 /**
  * 결과 화면. 구별 페이지와 서울 전체 페이지가 함께 쓴다.
- * 한 단으로 제목 → 요약 → 목록 → 알아둘 점 순으로 쌓인다.
+ * 한 단으로 제목·요약 한 줄 → 백신·구 바꾸기 → 목록 → 알아둘 점 순으로 쌓인다.
+ * 휴대폰 첫 화면(390×844)에 첫 병원이 보이도록 목록 위를 짧게 둔다.
  */
 export default async function ResultsScreen({ vaccine, district }: { vaccine: Vaccine; district?: District }) {
   const [prices, items, districtList] = await Promise.all([
@@ -36,35 +37,56 @@ export default async function ResultsScreen({ vaccine, district }: { vaccine: Va
           {area} {vaccine.label} 가격
         </h1>
         {!empty && (
-          <p className="mt-4 text-lg">
-            병원급 의료기관 {summary.count}곳이 보고한 {item.category} 예방접종 가격입니다.
-            {fetchedAt && <> {formatFetchedDate(fetchedAt)} 기준.</>}
-          </p>
+          <>
+            <p className="mt-4 text-lg">
+              병원급 의료기관 {summary.count}곳이 보고한 {item.category} 예방접종 가격입니다.
+              {fetchedAt && <> {formatFetchedDate(fetchedAt)} 기준.</>}
+            </p>
+            <div className="mt-2">
+              <PriceSummary item={item} summary={summary} />
+            </div>
+          </>
         )}
 
-        <nav aria-label="백신 바꾸기" className="mt-6 flex flex-wrap gap-2">
+        {/*
+          백신 바꾸기. 칸마다 이름 위, 접종 횟수 아래(구 목록 칸과 같은 모양). 글자 길이만큼 폭을 나눠
+          한 줄에 세 칸이 들어간다. 큰 글자에서 모자라면 다음 줄로 넘어간다.
+        */}
+        <nav aria-label="백신 바꾸기" className="mt-6 flex flex-wrap gap-1.5">
           {VACCINES.map((v) => {
             const doses = dosesByCode.get(v.code)
             return (
               <Link
                 key={v.slug}
                 href={resultPath(v, district)}
-                className="chip"
+                className="chip chip-stack w-auto flex-auto px-1.5"
                 aria-current={v.slug === vaccine.slug ? 'page' : undefined}
               >
-                {v.label}
-                {doses !== undefined && <span className="font-normal">{doses}회 접종</span>}
+                <span className="whitespace-nowrap">{v.label}</span>
+                {doses !== undefined && <span className="text-sm font-normal">{doses}회 접종</span>}
                 <LinkPending />
               </Link>
             )
           })}
         </nav>
 
-        <div className="mt-4">
-          <DistrictSwitcher vaccine={vaccine} district={district} options={districtOptions(districtList.districts)} />
+        {/* 다른 구 보기와 서울 전체 보기를 한 줄에 둔다. 구 목록을 펼치면 그 목록이 한 줄을 다 쓴다. */}
+        <div className="mt-2 flex flex-wrap items-start justify-between gap-x-4">
+          <DistrictSwitcher
+            vaccine={vaccine}
+            district={district}
+            options={districtOptions(districtList.districts)}
+            className="open:basis-full"
+          />
+          {district && !empty && (
+            <Link href={resultPath(vaccine)} className="link relative inline-flex min-h-12 items-center rounded-sm">
+              서울 전체 보기
+              <LinkPending />
+            </Link>
+          )}
         </div>
 
-        {empty ? (
+        {empty && (
           <div className="mt-8">
             <p className="text-lg">
               {fetchedAt && <>{formatFetchedDate(fetchedAt)} 기준으로 </>}
@@ -77,20 +99,6 @@ export default async function ResultsScreen({ vaccine, district }: { vaccine: Va
               </Link>
             )}
           </div>
-        ) : (
-          <>
-            {district && (
-              <p>
-                <Link href={resultPath(vaccine)} className="link relative inline-flex min-h-12 items-center rounded-sm">
-                  서울 전체 {vaccine.label} 가격 보기
-                  <LinkPending />
-                </Link>
-              </p>
-            )}
-            <div className="mt-8">
-              <PriceSummary area={area} item={item} summary={summary} />
-            </div>
-          </>
         )}
       </div>
 

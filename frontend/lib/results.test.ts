@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
 import type { HospitalRow } from './api'
-import { areaName, filterByType, hospitalHref, hospitalTypeGroups, resultDescription, resultTitle } from './results'
+import {
+  areaName,
+  filterByType,
+  hospitalHref,
+  hospitalTypeGroups,
+  resultDescription,
+  resultTitle,
+  summaryLine,
+} from './results'
 import { findDistrict, findVaccine } from './slugs'
 
 function hospital(id: number, cl_cd: string, cl_name: string): HospitalRow {
@@ -90,5 +98,31 @@ describe('주소와 문구', () => {
   it('금지 표현을 쓰지 않는다', () => {
     const texts = [resultTitle(shingrix, gangnam, FETCHED), resultDescription(shingrix, gangnam, 23, FETCHED)]
     for (const text of texts) expect(text).not.toMatch(/추천|최고|베스트/)
+  })
+})
+
+describe('가격 요약 한 줄', () => {
+  const summary = { count: 23, min: 239950, median: 250000, max: 300000, total_min: 479900, total_median: 500000, total_max: 600000 }
+
+  it('2회 백신은 1회 가격 범위와 가운데 가격을 쓴다', () => {
+    expect(summaryLine(summary, 2)).toEqual({ range: '1회 239,950~300,000원', median: '250,000원' })
+  })
+
+  it('1회 백신은 1회를 붙이지 않는다', () => {
+    expect(summaryLine({ ...summary, min: 140000, median: 180000, max: 190000 }, 1)).toEqual({
+      range: '140,000~190,000원',
+      median: '180,000원',
+    })
+  })
+
+  it('모든 병원이 같은 가격이면 하나만 쓴다', () => {
+    expect(summaryLine({ ...summary, count: 2, min: 127300, median: 127300, max: 127300 }, 1)).toEqual({
+      range: '127,300원',
+      median: null,
+    })
+  })
+
+  it('가격이 없으면 null', () => {
+    expect(summaryLine({ ...summary, count: 0, min: null, median: null, max: null }, 1)).toBeNull()
   })
 })
