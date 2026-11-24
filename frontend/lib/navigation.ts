@@ -38,3 +38,13 @@ export function isSameSite(previousUrl: string | null, origin: string): boolean 
     return false
   }
 }
+
+/**
+ * 페이지 전환 종류(components/PageTransition). 링크의 transitionTypes에 붙인다.
+ * - NAV_BACK: 한 단계 위로 돌아가는 이동. 왼쪽에서 돌아온다.
+ * - NAV_SWITCH: 같은 화면에서 백신이나 구만 바꾸는 이동. 밀지 않고 새 내용이 살짝 흐렸다가 또렷해진다. 보던 자리도 그대로 둔다(scroll={false}).
+ *   방문 기록도 쌓지 않는다(replace). 그래야 뒤로가기가 바꾼 횟수만큼이 아니라 실제 단계(병원 → 목록 → 홈)대로 움직인다.
+ * 붙이지 않은 링크는 새 페이지로 들어가는 이동이다. 오른쪽에서 들어온다.
+ */
+export const NAV_BACK = ['nav-back']
+export const NAV_SWITCH = ['nav-switch']

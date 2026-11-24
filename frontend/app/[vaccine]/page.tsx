@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import PageTransition from '@/components/PageTransition'
 import ResultsScreen from '@/components/results/ResultsScreen'
 import { getPrices } from '@/lib/api'
 import { resultDescription, resultTitle } from '@/lib/results'
@@ -37,5 +38,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SeoulResultsPage({ params }: Props) {
   const vaccine = await resolve(params)
-  return <ResultsScreen vaccine={vaccine} />
+  return (
+    <PageTransition>
+      <ResultsScreen vaccine={vaccine} />
+    </PageTransition>
+  )
 }

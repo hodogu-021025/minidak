@@ -23,7 +23,7 @@ export default function DistrictSwitcher({
         {district ? '다른 구 보기' : '구별 가격 보기'}
       </summary>
       <div className="mt-2">
-        <DistrictGrid vaccine={vaccine} options={options} current={district} />
+        <DistrictGrid vaccine={vaccine} options={options} current={district} switching />
       </div>
     </details>
   )

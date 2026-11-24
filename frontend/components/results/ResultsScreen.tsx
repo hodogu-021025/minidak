@@ -5,6 +5,7 @@ import Notice from '@/components/Notice'
 import TrackView from '@/components/TrackView'
 import { getDistricts, getItems, getPrices } from '@/lib/api'
 import { formatFetchedDate } from '@/lib/format'
+import { NAV_SWITCH } from '@/lib/navigation'
 import { districtOptions } from '@/lib/picker'
 import { areaName, hospitalHref } from '@/lib/results'
 import { VACCINES, resultPath, type District, type Vaccine } from '@/lib/slugs'
@@ -59,6 +60,9 @@ export default async function ResultsScreen({ vaccine, district }: { vaccine: Va
               <Link
                 key={v.slug}
                 href={resultPath(v, district)}
+                transitionTypes={NAV_SWITCH}
+                scroll={false}
+                replace
                 className="chip chip-stack w-auto flex-auto px-1.5"
                 aria-current={v.slug === vaccine.slug ? 'page' : undefined}
               >
@@ -79,7 +83,13 @@ export default async function ResultsScreen({ vaccine, district }: { vaccine: Va
             className="open:basis-full"
           />
           {district && !empty && (
-            <Link href={resultPath(vaccine)} className="link relative inline-flex min-h-12 items-center rounded-sm">
+            <Link
+              href={resultPath(vaccine)}
+              transitionTypes={NAV_SWITCH}
+              scroll={false}
+              replace
+              className="link relative inline-flex min-h-12 items-center rounded-sm"
+            >
               서울 전체 보기
               <LinkPending />
             </Link>
@@ -93,7 +103,12 @@ export default async function ResultsScreen({ vaccine, district }: { vaccine: Va
               {area}에는 {vaccine.label} 가격을 보고한 병원이 없습니다.
             </p>
             {district && (
-              <Link href={resultPath(vaccine)} className="btn btn-primary mt-6 w-full">
+              <Link
+                href={resultPath(vaccine)}
+                transitionTypes={NAV_SWITCH}
+                replace
+                className="btn btn-primary mt-6 w-full"
+              >
                 서울 전체 {vaccine.label} 가격 보기
                 <LinkPending />
               </Link>

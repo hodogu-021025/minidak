@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import LinkPending from '@/components/LinkPending'
+import { NAV_SWITCH } from '@/lib/navigation'
 import type { DistrictOption } from '@/lib/picker'
 import { resultPath, type District, type Vaccine } from '@/lib/slugs'
 
@@ -13,11 +14,14 @@ export default function DistrictGrid({
   vaccine,
   options,
   current,
+  switching = false,
 }: {
   vaccine: Pick<Vaccine, 'slug' | 'label'>
   options: readonly DistrictOption[]
   /** 지금 보고 있는 구 */
   current?: District
+  /** 결과 화면에서 구만 바꾸는 목록인지. 그러면 페이지를 밀지 않고 보던 자리도 그대로 두며, 방문 기록도 쌓지 않는다(NAV_SWITCH). */
+  switching?: boolean
 }) {
   return (
     <nav aria-label={`${vaccine.label} 가격을 볼 구 고르기`}>
@@ -32,6 +36,9 @@ export default function DistrictGrid({
                   href={resultPath(vaccine, district)}
                   // 미리 받지 않는다. 25개 구를 한꺼번에 받으면 약 600KB인데, 누르는 구는 하나다.
                   prefetch={false}
+                  transitionTypes={switching ? NAV_SWITCH : undefined}
+                  scroll={!switching}
+                  replace={switching}
                   className="chip chip-stack"
                   aria-current={isCurrent ? 'page' : undefined}
                 >

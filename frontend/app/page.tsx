@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import Notice from '@/components/Notice'
+import PageTransition from '@/components/PageTransition'
 import TrackView from '@/components/TrackView'
 import VaccinePicker from '@/components/home/VaccinePicker'
 import { getDistricts, getPrices } from '@/lib/api'
@@ -39,26 +40,28 @@ export default async function Home() {
   const fetchedAt = latestFetchedAt(data.map(({ prices }) => prices.fetched_at))
 
   return (
-    <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-y-10 py-10">
-      <div>
-        <h1 className="text-3xl font-normal tracking-tight">{TITLE}</h1>
-        {hospitalCount > 0 && (
-          <p className="mt-4 text-lg">
-            서울 병원 {hospitalCount}곳의 가격을 낮은 순으로 보여줍니다. 건강보험심사평가원 자료
-            {fetchedAt && <>, {formatFetchedDate(fetchedAt)} 기준</>}.
-          </p>
-        )}
-      </div>
+    <PageTransition>
+      <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-y-10 py-10">
+        <div>
+          <h1 className="text-3xl font-normal tracking-tight">{TITLE}</h1>
+          {hospitalCount > 0 && (
+            <p className="mt-4 text-lg">
+              서울 병원 {hospitalCount}곳의 가격을 낮은 순으로 보여줍니다. 건강보험심사평가원 자료
+              {fetchedAt && <>, {formatFetchedDate(fetchedAt)} 기준</>}.
+            </p>
+          )}
+        </div>
 
-      <div>
-        <VaccinePicker vaccines={vaccines} />
-      </div>
+        <div>
+          <VaccinePicker vaccines={vaccines} />
+        </div>
 
-      <div>
-        <Notice fetchedAt={fetchedAt} />
-      </div>
+        <div>
+          <Notice fetchedAt={fetchedAt} />
+        </div>
 
-      <TrackView event={{ kind: 'view_home' }} />
-    </div>
+        <TrackView event={{ kind: 'view_home' }} />
+      </div>
+    </PageTransition>
   )
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import PageTransition from '@/components/PageTransition'
 import HospitalScreen from '@/components/hospital/HospitalScreen'
 import { getHospital, getListedHospitalIds } from '@/lib/api'
 import { hospitalDescription, hospitalTitle, parseHospitalId, vaccinePrices } from '@/lib/hospital'
@@ -42,5 +43,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function HospitalPage({ params }: Props) {
-  return <HospitalScreen hospital={await resolve(params)} />
+  return (
+    <PageTransition>
+      <HospitalScreen hospital={await resolve(params)} />
+    </PageTransition>
+  )
 }

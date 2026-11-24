@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 
 import HeaderBack from '@/components/HeaderBack'
+import HeaderWatch from '@/components/HeaderWatch'
 import { SITE_NAME, siteUrl } from '@/lib/config'
 import { pageMetadata, siteVerification } from '@/lib/seo'
 
@@ -46,7 +47,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body>
         {/* 앱 화면 틀(globals.css의 .app). 넓은 화면에서도 휴대폰 폭으로 가운데에 놓인다. */}
         <div className="app">
-          <header className="relative border-b border-line">
+          {/* 페이지가 옆으로 밀릴 때 머리말은 그대로 둔다(globals.css의 site-header, HeaderWatch). */}
+          <header className="site-header relative border-b border-line">
+            <HeaderWatch />
             <div className="wrap flex min-h-16 items-center justify-center">
               <a href="#main" className="skip-link">
                 본문으로 건너뛰기

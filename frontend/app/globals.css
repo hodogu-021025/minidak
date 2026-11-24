@@ -454,3 +454,154 @@ h2 {
     outline-offset: -3px;
   }
 }
+
+/*
+  페이지 전환(components/PageTransition, HeaderBack). 휴대폰 앱처럼 옆으로 밀린다.
+  - 새 페이지로 갈 때(링크): 새 페이지가 오른쪽 끝에서 들어와 덮고, 이전 페이지는 왼쪽으로 조금 밀리며 흐려진다(page-enter, page-exit).
+  - 결과 화면에서 백신이나 구만 바꿀 때('nav-switch'): 밀지 않고 내용만 바뀐다(page-switch).
+  - 머리말 뒤로가기: 지금 페이지가 오른쪽으로 빠져나가고, 앞 페이지가 왼쪽에서 돌아온다(page-back-enter, page-back-exit).
+    · 앞 페이지 없이 한 단계 위로 갈 때는 링크에 붙인 'nav-back' 종류로 React가 민다.
+    · 방문 기록으로 돌아갈 때는 React가 밀지 않아서 HeaderBack이 직접 민다. 그동안 <html data-nav>가 붙고,
+      본문(#main)에 같은 종류 이름을 붙여 아래 규칙을 함께 쓴다(지금 화면은 "back", 돌아간 화면은 "back-new").
+  움직이는 것은 본문뿐이고 앱 틀 밖으로 나간 부분은 잘린다(넓은 화면의 회색 바탕 위로 지나가지 않는다).
+  위에 오는 쪽은 z-index로 정한다(나가는 쪽과 들어오는 쪽이 따로따로 그려진다).
+  머리말은 두 화면 모두에 보일 때만 제자리에 둔다(site-header). 한쪽에서 스크롤로 가려져 있으면
+  <html data-header-off>(HeaderWatch)로 이름을 떼어 나머지 화면과 함께 부드럽게 바뀐다.
+  브라우저 자체의 뒤로 가기(버튼, 밀기 몸짓)는 밀지 않는다. 지원하지 않는 브라우저에서는 바로 바뀐다.
+*/
+.page-surface {
+  background: var(--color-bg);
+}
+
+:root {
+  --page-duration: 320ms;
+  --page-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* 전환 중에도 누르기가 화면 아래로 전달되게 한다. */
+::view-transition {
+  pointer-events: none;
+}
+
+.site-header {
+  view-transition-name: site-header;
+}
+:root[data-header-off] .site-header {
+  view-transition-name: none;
+}
+::view-transition-group(site-header) {
+  z-index: 100;
+  animation: none;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+/*
+  새 화면에서 머리말이 스크롤로 가려져 있으면 지금 머리말은 흐려지며 사라진다.
+  머리말 뒤로가기(data-nav)에서는 지금 본문과 함께 오른쪽으로 빠진다. 앱 틀 밖은 잘린다.
+*/
+::view-transition-group(site-header) {
+  overflow: clip;
+}
+::view-transition-old(site-header):only-child {
+  display: block;
+  animation: var(--page-duration) ease both page-fade-out;
+}
+:root[data-nav]::view-transition-old(site-header):only-child {
+  animation: var(--page-duration) var(--page-ease) both page-pop-out;
+}
+
+:root[data-nav="back"] #main {
+  view-transition-name: page-back-old;
+  view-transition-class: page-back-exit;
+}
+:root[data-nav="back-new"] #main {
+  view-transition-name: page-back-new;
+  view-transition-class: page-back-enter;
+}
+
+::view-transition-group(.page-enter),
+::view-transition-group(.page-exit),
+::view-transition-group(.page-back-enter),
+::view-transition-group(.page-back-exit) {
+  overflow: clip;
+}
+
+::view-transition-group(.page-enter) {
+  z-index: 2;
+}
+::view-transition-group(.page-exit) {
+  z-index: 1;
+}
+::view-transition-new(.page-enter) {
+  animation: var(--page-duration) var(--page-ease) both page-push-in;
+}
+::view-transition-old(.page-exit) {
+  animation: var(--page-duration) var(--page-ease) both page-push-out;
+}
+
+::view-transition-group(.page-back-enter) {
+  z-index: 1;
+}
+::view-transition-group(.page-back-exit) {
+  z-index: 2;
+}
+::view-transition-new(.page-back-enter) {
+  animation: var(--page-duration) var(--page-ease) both page-pop-in;
+}
+::view-transition-old(.page-back-exit) {
+  animation: var(--page-duration) var(--page-ease) both page-pop-out;
+}
+
+/* 'nav-switch' 종류(결과 화면에서 백신이나 구만 바꾸기): 이전 내용은 바로 지우고, 새 내용이 살짝 흐렸다가 또렷해진다. */
+::view-transition-old(.page-switch) {
+  display: none;
+}
+::view-transition-new(.page-switch) {
+  animation: 180ms ease-out both page-fade-in;
+}
+
+@keyframes page-push-in {
+  from {
+    translate: 100% 0;
+  }
+}
+@keyframes page-push-out {
+  to {
+    translate: -30% 0;
+    opacity: 0.6;
+  }
+}
+@keyframes page-pop-in {
+  from {
+    translate: -30% 0;
+    opacity: 0.6;
+  }
+}
+@keyframes page-pop-out {
+  to {
+    translate: 100% 0;
+  }
+}
+@keyframes page-fade-in {
+  from {
+    opacity: 0.4;
+  }
+}
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* 움직임을 줄이도록 설정한 사용자에게는 밀지 않고 바로 바꾼다. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
