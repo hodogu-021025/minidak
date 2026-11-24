@@ -6,6 +6,7 @@
 아닌 객체로 오고 코드 값이 숫자로 바뀌어서, 값이 항상 문자열인 XML이 다루기 쉽다.
 """
 
+import re
 import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
@@ -192,16 +193,23 @@ LNG_RANGE = (124.0, 132.0)
 # 시도코드별 지역번호. 병원정보서비스는 지역번호를 빼고 "2222-4888"처럼 주는 병원이 있다.
 # 휴대폰에서는 지역번호 없이 걸리지 않으므로 붙인다. 지금은 서울만 받는다.
 AREA_CODES = {'110000': '02'}
+# 지역번호(02, 031 등) 뒤에 전국 대표번호(15xx~19xx-xxxx)가 붙은 숫자열. 대표번호만 꺼낸다.
+NATIONWIDE_WITH_AREA_CODE = re.compile(r'0(?:2|[3-6][1-5])(1[5-9]\d{6})')
 
 
 def clean_phone(raw, area_code=''):
     """전화번호를 정리한다. 숫자와 하이픈만 남기고, 숫자가 8개 미만이면 빈 문자열을 돌려준다.
 
-    지역번호가 빠진 일반 전화(7~8자리이고 2~9로 시작)에는 area_code를 붙인다.
-    1588-0000 같은 전국 대표번호는 1로 시작하므로 그대로 둔다.
+    - 지역번호가 빠진 일반 전화(7~8자리이고 2~9로 시작)에는 area_code를 붙인다.
+    - 전국 대표번호(15xx~19xx로 시작하는 8자리)는 지역번호 없이 건다. 병원정보서비스에는
+      "02-1661-9991"처럼 지역번호를 붙여 둔 병원이 있어서(서울 42곳, 2026-11-24) 떼어 낸다.
     """
     phone = ''.join(ch for ch in (raw or '') if ch.isdigit() or ch == '-').strip('-')
     digits = ''.join(ch for ch in phone if ch.isdigit())
+    nationwide = NATIONWIDE_WITH_AREA_CODE.fullmatch(digits)
+    if nationwide:
+        number = nationwide.group(1)
+        return f'{number[:4]}-{number[4:]}'
     if area_code and len(digits) in (7, 8) and digits[0] in '23456789':
         phone = f'{area_code}-{phone}'
         digits = area_code + digits

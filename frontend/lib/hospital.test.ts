@@ -14,6 +14,7 @@ import {
   mapSearchUrl,
   parseHospitalId,
   parseResultContext,
+  shouldGoBack,
   telHref,
   vaccinePrices,
 } from './hospital'
@@ -240,5 +241,29 @@ describe('페이지 제목과 설명', () => {
     expect(hospitalDescription(hospital, [])).toBe(
       '서울 강남구 광동병원: 지금은 보고된 대상포진 예방접종 가격이 없습니다.',
     )
+  })
+})
+
+describe('돌아가기를 뒤로 가기로 처리할지', () => {
+  const origin = 'https://minidak.example'
+
+  it('바로 앞 페이지가 그 목록이면 뒤로 간다', () => {
+    expect(shouldGoBack('/skyzoster/gangnam', `${origin}/skyzoster/gangnam`, origin)).toBe(true)
+  })
+
+  it('앞 페이지 주소의 꼬리표는 따지지 않는다', () => {
+    expect(shouldGoBack('/skyzoster', `${origin}/skyzoster?src=naver&notrack=0`, origin)).toBe(true)
+  })
+
+  it('앞 페이지가 다른 목록이나 홈이면 링크대로 새로 연다', () => {
+    expect(shouldGoBack('/skyzoster/gangnam', `${origin}/skyzoster`, origin)).toBe(false)
+    expect(shouldGoBack('/skyzoster/gangnam', `${origin}/shingrix/gangnam`, origin)).toBe(false)
+    expect(shouldGoBack('/skyzoster/gangnam', `${origin}/`, origin)).toBe(false)
+  })
+
+  it('앞 페이지를 모르거나 다른 사이트면 링크대로 새로 연다', () => {
+    expect(shouldGoBack('/skyzoster/gangnam', null, origin)).toBe(false)
+    expect(shouldGoBack('/skyzoster/gangnam', 'https://other.example/skyzoster/gangnam', origin)).toBe(false)
+    expect(shouldGoBack('/skyzoster/gangnam', 'not a url', origin)).toBe(false)
   })
 })

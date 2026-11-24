@@ -116,6 +116,25 @@ export type BackLink = {
   label: string
 }
 
+/**
+ * 돌아가기 링크를 브라우저의 뒤로 가기로 처리할지. 바로 앞 페이지(previousUrl)가 링크가 가리키는 목록일 때만 그렇다.
+ *
+ * 링크로 목록을 새로 열면 목록 맨 위에서 시작한다(서울 전체 131곳에서 61번째를 보다 왔다면 7,000px 위).
+ * 뒤로 가기는 보던 자리와 고른 칸을 그대로 돌려준다. 앞 페이지가 다른 곳(홈, 다른 목록, 다른 사이트)이거나
+ * 알 수 없으면(공유 링크로 바로 들어옴, Navigation API가 없는 브라우저) 링크대로 새로 연다.
+ * 주소의 꼬리표(?src=, ?notrack=)는 목록 내용과 상관없으므로 경로만 비교한다.
+ */
+export function shouldGoBack(href: string, previousUrl: string | null, origin: string): boolean {
+  if (!previousUrl) return false
+  try {
+    const previous = new URL(previousUrl)
+    const target = new URL(href, origin)
+    return previous.origin === target.origin && previous.pathname === target.pathname
+  } catch {
+    return false
+  }
+}
+
 function listLink(vaccine: Vaccine, district?: District): BackLink {
   return {
     href: resultPath(vaccine, district),

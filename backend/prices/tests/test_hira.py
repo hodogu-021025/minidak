@@ -199,6 +199,17 @@ class CleanPhoneTests(SimpleTestCase):
         self.assertEqual(hira.clean_phone('010-1234-5678', '02'), '010-1234-5678')
         self.assertEqual(hira.clean_phone('1588-1234', '02'), '1588-1234')
 
+    def test_drops_area_code_before_nationwide_number(self):
+        # 실제 응답에 "02-1661-9991"처럼 대표번호 앞에 지역번호를 붙인 병원이 있다(서울 42곳).
+        self.assertEqual(hira.clean_phone('02-1661-9991', '02'), '1661-9991')
+        self.assertEqual(hira.clean_phone('02-1588-1511'), '1588-1511')
+        self.assertEqual(hira.clean_phone('031-1899-2228', '02'), '1899-2228')
+        self.assertEqual(hira.clean_phone('0215771234'), '1577-1234')
+
+    def test_seoul_number_that_starts_with_1_is_not_nationwide(self):
+        # 02 뒤가 1로 시작해도 8자리가 아니면 대표번호가 아니다.
+        self.assertEqual(hira.clean_phone('02-155-1234'), '02-155-1234')
+
     def test_without_area_code_short_local_number_becomes_blank(self):
         self.assertEqual(hira.clean_phone('555-1234'), '')
 
