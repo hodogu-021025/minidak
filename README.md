@@ -18,12 +18,13 @@ minidak/
     config/                 Django 설정
     prices/
       models.py             병원, 항목, 가격, 가격 이력, 이용 기록
-      hira.py               심평원 API 호출과 응답 정리 (DB를 모른다)
-      sync.py               받아온 가격을 DB에 반영 (API를 모른다)
+      hira.py               심평원 API 호출과 응답 정리 (DB를 모른다): 비급여 가격, 병원정보
+      sync.py               받아온 가격과 병원정보를 DB에 반영 (API를 모른다)
       serializers.py        API 응답과 입력의 형태
       views.py, urls.py     API 주소와 처리
       management/commands/
-        sync_prices.py      위 둘을 이어 주는 수집 명령
+        sync_prices.py      위 둘을 이어 주는 수집 명령 (가격)
+        sync_hospital_info.py  병원의 주소, 전화번호, 좌표 채우기
       tests/
   frontend/                 Next.js (frontend/README.md 참고)
     app/                    화면
@@ -51,7 +52,16 @@ python -m venv .venv
 ```bash
 .venv/Scripts/python manage.py migrate
 .venv/Scripts/python manage.py sync_prices
+.venv/Scripts/python manage.py sync_hospital_info
 ```
+
+`sync_hospital_info`는 공공데이터포털에서 "건강보험심사평가원_병원정보서비스"를 따로 활용신청해야 돌아간다. 인증키는 `HIRA_HOSPINFO_SERVICE_KEY`를 쓰고, 비어 있으면 비급여 서비스와 같은 `HIRA_SERVICE_KEY`를 쓴다. 포털에서 이 서비스의 키가 다르게 보일 때만 따로 넣는다. 신청하지 않은 키로 돌리면 `SERVICE_KEY_IS_NOT_REGISTERED_ERROR`로 멈추고 DB는 바꾸지 않는다.
+
+병원정보서비스에서 실제로 겪은 것:
+
+- 전화번호가 `2222-4888`처럼 지역번호 없이 오는 병원이 있다. 휴대폰에서는 지역번호 없이 걸리지 않아서 서울 번호에는 `02-`를 붙인다. `1588-` 같은 대표번호는 그대로 둔다.
+- 서버가 바쁘면 HTTP 200에 `resultCode=99`(`No resources currently available in pool`)를 돌려준다. 같은 요청이 곧 다시 되기도 해서, 이 코드는 쉬었다가(5, 15, 30초) 다시 받는다. 비급여 서비스도 같다. 그래도 계속되면 명령이 멈추고 DB는 바꾸지 않으니 나중에 다시 돌린다.
+- 응답이 느리다(한 페이지 10~40초).
 
 `DJANGO_DB_CONN_MAX_AGE`(DB 연결을 재사용하는 시간)는 로컬에서 0으로 둔다. 개발 서버는 요청마다 스레드를 새로 만들어서, 재사용을 켜면 닫히지 않은 연결이 쌓인다. 프론트 빌드처럼 요청이 몰리면 PostgreSQL의 연결 한도(100)를 넘겨 500 오류가 난다. 작업 프로세스 수가 고정된 배포 서버에서만 60 정도로 켠다.
 
@@ -61,6 +71,7 @@ python -m venv .venv
 |---|---|
 | `manage.py sync_prices` | 수집 대상 항목 전체의 서울 가격을 받아 DB에 반영 |
 | `manage.py sync_prices --item 3Z5200303` | 한 항목만 수집 |
+| `manage.py sync_hospital_info` | DB에 있는 서울 병원에 주소, 전화번호, 좌표를 채움. `sync_prices` 다음에 돌린다. DB에 있는 종별(병원, 종합병원 등)만 받아서 의원은 받지 않는다. 요양기호로 연결하고, 맞지 않으면 같은 구의 같은 이름으로 연결한다 |
 | `manage.py test` | 테스트 실행 |
 
 ## API

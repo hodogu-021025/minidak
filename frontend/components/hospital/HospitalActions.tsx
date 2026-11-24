@@ -2,6 +2,7 @@
 
 import type { MouseEvent } from 'react'
 
+import PhoneText from '@/components/PhoneText'
 import type { HospitalDetail } from '@/lib/api'
 import { homepageUrl, mapSearchUrl, resultContextCodes, telHref } from '@/lib/hospital'
 import { track, type EventKind } from '@/lib/track'
@@ -39,20 +40,23 @@ export default function HospitalActions({ hospital }: { hospital: ActionHospital
         href={mapSearchUrl(hospital)}
         target="_blank"
         rel="noopener noreferrer"
-        className="btn btn-primary grow px-4 whitespace-nowrap"
+        className="btn btn-primary grow px-4"
         {...recordOn('click_map')}
       >
-        {/* 375px 폭 휴대폰에서도 홈페이지 버튼과 한 줄에 들어가는 길이로 둔다. */}
+        {/* 버튼 글자는 짧게 둔다. 큰 글자에서 칸보다 길면 글자가 줄을 바꾼다. */}
         지도에서 보기
         <NewWindow />
       </a>
-      {tel && (
-        <a
-          href={tel}
-          className="btn btn-secondary grow px-4 whitespace-nowrap tabular-nums"
-          {...recordOn('click_call')}
-        >
-          전화 걸기 {hospital.phone}
+      {tel && hospital.phone && (
+        <a href={tel} className="btn btn-secondary grow px-4 tabular-nums" {...recordOn('click_call')}>
+          {/*
+            번호까지 넣으면 버튼이 길어서 큰 글자에서는 한 줄에 다 들어가지 않는다(320px, 글자 200%).
+            "전화 걸기"와 번호 사이에서 먼저 줄을 바꾸고, 그래도 넘치면 번호의 하이픈 뒤에서 바꾼다(PhoneText).
+            .btn이 inline-flex라서 글자를 span 하나로 묶어야 그 안에서 줄이 바뀐다.
+          */}
+          <span>
+            <span className="whitespace-nowrap">전화 걸기</span> <PhoneText phone={hospital.phone} />
+          </span>
         </a>
       )}
       {homepage && (
@@ -60,7 +64,7 @@ export default function HospitalActions({ hospital }: { hospital: ActionHospital
           href={homepage}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn btn-secondary grow px-4 whitespace-nowrap"
+          className="btn btn-secondary grow px-4"
           {...recordOn('click_homepage')}
         >
           홈페이지 열기

@@ -231,7 +231,8 @@ h2 {
 
   /*
     하나만 고르는 큰 칸(홈의 백신). <label> 안에 라디오를 넣어 칸 전체를 누르게 한다.
-    색 규칙은 .chip과 같다: 고른 것은 남색 채움, 나머지는 테두리만.
+    고른 것은 색으로만 보인다: 고른 칸은 남색 채움, 나머지는 테두리만(.chip과 같은 규칙). 라디오 동그라미는 그리지 않는다.
+    왼쪽에 백신 이름, 오른쪽에 접종 횟수. 칸이 좁으면(큰 글자) 횟수가 이름 아래로 내려간다.
   */
   .choice {
     position: relative;
@@ -242,7 +243,7 @@ h2 {
     gap: 2px 12px;
     min-height: 60px;
     padding: 10px 16px;
-    border: 1px solid var(--color-line-strong);
+    border: 1px solid color-mix(in oklab, var(--color-ink) 50%, transparent);
     border-radius: var(--radius-md);
     background: var(--color-bg);
     color: var(--color-ink);
@@ -256,7 +257,7 @@ h2 {
   @media (hover: hover) and (pointer: fine) {
     .choice:hover {
       background: var(--color-surface);
-      border-color: color-mix(in oklab, var(--color-ink) 45%, transparent);
+      border-color: var(--color-ink);
       transition-duration: 150ms;
     }
   }

@@ -6,9 +6,9 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase
 
-from prices.hira import HiraError, PriceRow
+from prices.hira import HiraError, HospitalInfoRow, PriceRow
 from prices.models import Hospital, Item, Price, PriceHistory
-from prices.sync import apply_item_prices, merge_duplicate_rows
+from prices.sync import apply_hospital_info, apply_item_prices, merge_duplicate_rows
 
 SEOUL = '110000'
 NOW = datetime(2026, 11, 16, 9, 0, tzinfo=UTC)
@@ -225,3 +225,126 @@ class SyncPricesCommandTests(TestCase):
     def test_unknown_item_code_fails(self):
         with self.assertRaises(CommandError):
             self.run_command('--item', 'NOPE')
+
+
+def info(ykiho='Y1', name=None, sggu_cd='110001', phone='02-1234-5678', address='서울특별시 강남구 1', lat=37.5, lng=127.03):
+    return HospitalInfoRow(
+        ykiho=ykiho,
+        name=name or f'{ykiho}병원',
+        sggu_cd=sggu_cd,
+        address=address,
+        phone=phone,
+        lat=lat,
+        lng=lng,
+    )
+
+
+class ApplyHospitalInfoTests(TestCase):
+    def setUp(self):
+        item = Item.objects.get(code='3Z5200303')
+        apply_item_prices(item, [row('A'), row('B'), row('C')], SEOUL, NOW)
+
+    def test_fills_contact_by_ykiho(self):
+        stats = apply_hospital_info([info('A'), info('B', phone='')], SEOUL)
+        a = Hospital.objects.get(ykiho='A')
+        self.assertEqual((a.phone, a.address, a.lat, a.lng), ('02-1234-5678', '서울특별시 강남구 1', 37.5, 127.03))
+        self.assertEqual(Hospital.objects.get(ykiho='B').phone, '')
+        self.assertEqual((stats.by_ykiho, stats.by_name, stats.not_found, stats.with_phone), (2, 0, 1, 1))
+
+    def test_falls_back_to_name_in_same_district(self):
+        stats = apply_hospital_info([info('other-code', name='A병원')], SEOUL)
+        self.assertEqual(Hospital.objects.get(ykiho='A').phone, '02-1234-5678')
+        self.assertEqual(stats.by_name, 1)
+
+    def test_does_not_match_name_in_other_district_or_ambiguous_name(self):
+        rows = [
+            info('x1', name='A병원', sggu_cd='110002'),
+            info('x2', name='B병원', phone='02-1111-1111'),
+            info('x3', name='B병원', phone='02-2222-2222'),
+        ]
+        stats = apply_hospital_info(rows, SEOUL)
+        self.assertEqual(stats.not_found, 3)
+        self.assertFalse(Hospital.objects.exclude(phone='').exists())
+
+    def test_does_not_match_by_name_when_db_has_same_name_twice(self):
+        item = Item.objects.get(code='3Z5200303')
+        apply_item_prices(item, [row('A'), row('B'), row('C'), row('D', name='A병원')], SEOUL, NOW)
+        stats = apply_hospital_info([info('other-code', name='A병원')], SEOUL)
+        self.assertEqual(stats.by_name, 0)
+        self.assertFalse(Hospital.objects.exclude(phone='').exists())
+
+    def test_missing_hospital_keeps_old_values_and_no_new_hospitals(self):
+        apply_hospital_info([info('A')], SEOUL)
+        stats = apply_hospital_info([info('Z')], SEOUL)
+        self.assertEqual(Hospital.objects.get(ykiho='A').phone, '02-1234-5678')
+        self.assertFalse(Hospital.objects.filter(ykiho='Z').exists())
+        self.assertEqual(stats.not_found, 3)
+
+    def test_same_data_again_changes_nothing(self):
+        apply_hospital_info([info('A')], SEOUL)
+        before = Hospital.objects.get(ykiho='A').updated_at
+        self.assertEqual(apply_hospital_info([info('A')], SEOUL).changed, 0)
+        self.assertEqual(Hospital.objects.get(ykiho='A').updated_at, before)
+
+    def test_changed_hospital_gets_new_update_time(self):
+        before = Hospital.objects.get(ykiho='A').updated_at
+        apply_hospital_info([info('A')], SEOUL)
+        self.assertGreater(Hospital.objects.get(ykiho='A').updated_at, before)
+
+    def test_row_matched_by_ykiho_is_not_reused_by_name(self):
+        # 행 A는 요양기호로 병원 A에 연결된다. 이름을 "B병원"으로 받아도 병원 B에 다시 쓰이지 않는다.
+        stats = apply_hospital_info([info('A', name='B병원')], SEOUL)
+        self.assertEqual((stats.by_ykiho, stats.by_name), (1, 0))
+        self.assertEqual(Hospital.objects.get(ykiho='B').phone, '')
+
+
+class SyncHospitalInfoCommandTests(TestCase):
+    def run_command(self):
+        out = StringIO()
+        call_command('sync_hospital_info', stdout=out, stderr=StringIO())
+        return out.getvalue()
+
+    def add_two_types(self):
+        item = Item.objects.get(code='3Z5200303')
+        apply_item_prices(item, [row('A'), row('B', cl_cd='11', cl_name='종합병원')], SEOUL, NOW)
+
+    def test_fetches_only_types_in_db(self):
+        self.add_two_types()
+        with mock.patch(
+            'prices.management.commands.sync_hospital_info.fetch_hospital_info', return_value=[info('A')]
+        ) as fetch:
+            out = self.run_command()
+        self.assertEqual([call.args[2] for call in fetch.call_args_list], ['11', '21'])
+        self.assertIn('전화번호 있음 1', out)
+
+    def test_failure_leaves_db_untouched(self):
+        self.add_two_types()
+
+        def fetch(key, sido, cl_cd):
+            if cl_cd == '21':
+                raise HiraError('SERVICE_KEY_IS_NOT_REGISTERED_ERROR')
+            return [info('B')]
+
+        with (
+            mock.patch('prices.management.commands.sync_hospital_info.fetch_hospital_info', side_effect=fetch),
+            self.assertRaisesMessage(CommandError, '종별 21'),
+        ):
+            self.run_command()
+        self.assertFalse(Hospital.objects.exclude(phone='').exists())
+
+    def test_no_phone_anywhere_stops_without_touching_db(self):
+        self.add_two_types()
+        apply_hospital_info([info('A')], SEOUL)
+        with (
+            mock.patch(
+                'prices.management.commands.sync_hospital_info.fetch_hospital_info',
+                return_value=[info('A', phone=''), info('B', phone='')],
+            ),
+            self.assertRaisesMessage(CommandError, 'telno'),
+        ):
+            self.run_command()
+        self.assertEqual(Hospital.objects.get(ykiho='A').phone, '02-1234-5678')
+
+    def test_empty_db_asks_for_prices_first(self):
+        with self.assertRaisesMessage(CommandError, 'sync_prices'):
+            self.run_command()

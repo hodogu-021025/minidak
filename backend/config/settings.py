@@ -39,6 +39,8 @@ ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS')
 
 # 공공데이터포털 인증키 (심평원 비급여진료비정보조회서비스)
 HIRA_SERVICE_KEY = os.environ.get('HIRA_SERVICE_KEY', '')
+# 심평원 병원정보서비스 인증키. 비우면 위 키를 쓴다. 공공데이터포털이 서비스마다 다른 키를 보여 줄 때만 넣는다.
+HIRA_HOSPINFO_SERVICE_KEY = os.environ.get('HIRA_HOSPINFO_SERVICE_KEY', '') or HIRA_SERVICE_KEY
 
 
 # Application definition
