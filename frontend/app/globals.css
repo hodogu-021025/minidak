@@ -114,6 +114,30 @@ h2 {
     transform: none;
   }
 
+  /*
+    머리말 왼쪽의 뒤로가기(components/HeaderBack). 가운데의 서비스 이름과 상관없이 왼쪽에 붙는다.
+    누르는 칸은 48px이고, 화살표 그림이 본문 왼쪽 선(--gut)에 맞도록 칸을 조금 바깥으로 뺀다.
+  */
+  .header-back {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--gut, 24px) - 12px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-sm);
+    color: var(--color-ink);
+    translate: 0 -50%;
+    transition: background-color 120ms var(--ease-ui);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .header-back:hover {
+      background: var(--color-surface);
+    }
+  }
+
   /* 버튼: 한 가지 모양. 주 버튼(채움)은 한 화면에 하나만 쓴다. */
   .btn {
     position: relative;

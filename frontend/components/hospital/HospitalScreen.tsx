@@ -1,10 +1,9 @@
 import Notice from '@/components/Notice'
 import TrackView from '@/components/TrackView'
 import { getPrices, type HospitalDetail } from '@/lib/api'
-import { contactNote, defaultBackLink, shortAddress, vaccinePrices } from '@/lib/hospital'
+import { contactNote, shortAddress, vaccinePrices } from '@/lib/hospital'
 import { latestFetchedAt } from '@/lib/picker'
 
-import BackLink from './BackLink'
 import HospitalActions, { HospitalPhone } from './HospitalActions'
 import HospitalPrices from './HospitalPrices'
 
@@ -24,8 +23,8 @@ export default async function HospitalScreen({ hospital }: { hospital: HospitalD
   return (
     <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-y-8 py-10">
       <div>
-        <BackLink fallback={defaultBackLink(hospital, prices)} />
-        <h1 className="mt-2 text-3xl font-normal tracking-tight">{hospital.name}</h1>
+        {/* 돌아가기는 머리말 왼쪽의 뒤로가기(HeaderBack)가 맡는다. */}
+        <h1 className="text-3xl font-normal tracking-tight">{hospital.name}</h1>
         {/*
           종별, 주소(도로명까지), 전화번호. 주소가 있으면 구 이름은 주소에 들어 있으므로 따로 쓰지 않는다.
           전화번호를 여기 두고 아래 버튼에는 넣지 않아서, 화면 아래에 붙는 버튼 묶음이 두 줄로 끝난다.

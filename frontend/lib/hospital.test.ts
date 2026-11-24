@@ -4,9 +4,8 @@ import type { HospitalItemPrice } from './api'
 import {
   contactNote,
   contextFirst,
-  contextBackLink,
+  contextListPath,
   resultContextCodes,
-  defaultBackLink,
   homepageUrl,
   hospitalDescription,
   hospitalTitle,
@@ -16,7 +15,6 @@ import {
   parseHospitalId,
   parseResultContext,
   shortAddress,
-  shouldGoBack,
   telHref,
   vaccinePrices,
 } from './hospital'
@@ -190,35 +188,17 @@ describe('이용 기록에 붙일 코드', () => {
   })
 })
 
-describe('돌아가기 링크', () => {
-  const hospital = { sggu_cd: '110001' }
-  const prices = vaccinePrices([SHINGRIX, ZOSTAVAX])
-
-  it('꼬리표가 없으면 이 병원의 구와 첫 백신의 목록으로 간다', () => {
-    expect(defaultBackLink(hospital, prices)).toEqual({ href: '/shingrix/gangnam', label: '강남구 싱그릭스 가격 목록으로 돌아가기' })
-    expect(contextBackLink({})).toBeNull()
+describe('보다가 온 목록', () => {
+  it('꼬리표가 있으면 그 목록', () => {
+    expect(contextListPath(parseResultContext('?item=zostavax&sggu=seocho'))).toBe('/zostavax/seocho')
   })
 
-  it('꼬리표가 있으면 보다가 온 목록으로 간다', () => {
-    expect(contextBackLink(parseResultContext('?item=zostavax&sggu=seocho'))).toEqual({
-      href: '/zostavax/seocho',
-      label: '서초구 조스타박스 가격 목록으로 돌아가기',
-    })
+  it('꼬리표에 구가 없으면 서울 전체 목록', () => {
+    expect(contextListPath(parseResultContext('?item=zostavax'))).toBe('/zostavax')
   })
 
-  it('꼬리표에 구가 없으면 서울 전체 목록으로 간다', () => {
-    expect(contextBackLink(parseResultContext('?item=zostavax'))).toEqual({
-      href: '/zostavax',
-      label: '서울 조스타박스 가격 목록으로 돌아가기',
-    })
-  })
-
-  it('가격이 없는 병원은 홈으로 간다', () => {
-    expect(defaultBackLink(hospital, [])).toEqual({ href: '/', label: '처음 화면으로 돌아가기' })
-  })
-
-  it('병원의 구가 대응표에 없으면 서울 전체 목록으로 간다', () => {
-    expect(defaultBackLink({ sggu_cd: '410001' }, prices)).toEqual({ href: '/shingrix', label: '서울 싱그릭스 가격 목록으로 돌아가기' })
+  it('꼬리표가 없으면 null', () => {
+    expect(contextListPath({})).toBeNull()
   })
 })
 
@@ -243,30 +223,6 @@ describe('페이지 제목과 설명', () => {
     expect(hospitalDescription(hospital, [])).toBe(
       '서울 강남구 광동병원: 지금은 보고된 대상포진 예방접종 가격이 없습니다.',
     )
-  })
-})
-
-describe('돌아가기를 뒤로 가기로 처리할지', () => {
-  const origin = 'https://minidak.example'
-
-  it('바로 앞 페이지가 그 목록이면 뒤로 간다', () => {
-    expect(shouldGoBack('/skyzoster/gangnam', `${origin}/skyzoster/gangnam`, origin)).toBe(true)
-  })
-
-  it('앞 페이지 주소의 꼬리표는 따지지 않는다', () => {
-    expect(shouldGoBack('/skyzoster', `${origin}/skyzoster?src=naver&notrack=0`, origin)).toBe(true)
-  })
-
-  it('앞 페이지가 다른 목록이나 홈이면 링크대로 새로 연다', () => {
-    expect(shouldGoBack('/skyzoster/gangnam', `${origin}/skyzoster`, origin)).toBe(false)
-    expect(shouldGoBack('/skyzoster/gangnam', `${origin}/shingrix/gangnam`, origin)).toBe(false)
-    expect(shouldGoBack('/skyzoster/gangnam', `${origin}/`, origin)).toBe(false)
-  })
-
-  it('앞 페이지를 모르거나 다른 사이트면 링크대로 새로 연다', () => {
-    expect(shouldGoBack('/skyzoster/gangnam', null, origin)).toBe(false)
-    expect(shouldGoBack('/skyzoster/gangnam', 'https://other.example/skyzoster/gangnam', origin)).toBe(false)
-    expect(shouldGoBack('/skyzoster/gangnam', 'not a url', origin)).toBe(false)
   })
 })
 

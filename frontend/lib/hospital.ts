@@ -4,7 +4,6 @@ import type { HospitalDetail, HospitalItemPrice } from './api'
 import { formatDosePrice } from './format'
 import {
   VACCINES,
-  districtByCode,
   findDistrict,
   findVaccine,
   resultPath,
@@ -111,53 +110,12 @@ export function resultContextCodes(search: string): { item?: string; sggu?: stri
   return { item: vaccine?.code, sggu: district?.code }
 }
 
-export type BackLink = {
-  href: string
-  label: string
-}
-
 /**
- * 돌아가기 링크를 브라우저의 뒤로 가기로 처리할지. 바로 앞 페이지(previousUrl)가 링크가 가리키는 목록일 때만 그렇다.
- *
- * 링크로 목록을 새로 열면 목록 맨 위에서 시작한다(서울 전체 131곳에서 61번째를 보다 왔다면 7,000px 위).
- * 뒤로 가기는 보던 자리와 고른 칸을 그대로 돌려준다. 앞 페이지가 다른 곳(홈, 다른 목록, 다른 사이트)이거나
- * 알 수 없으면(공유 링크로 바로 들어옴, Navigation API가 없는 브라우저) 링크대로 새로 연다.
- * 주소의 꼬리표(?src=, ?notrack=)는 목록 내용과 상관없으므로 경로만 비교한다.
+ * 보다가 온 가격 목록의 주소. 구가 없으면 서울 전체 목록. 꼬리표가 없으면 null.
+ * 머리말 뒤로가기가 앞 페이지를 모를 때(공유 링크로 바로 들어옴) 이 주소로 보낸다.
  */
-export function shouldGoBack(href: string, previousUrl: string | null, origin: string): boolean {
-  if (!previousUrl) return false
-  try {
-    const previous = new URL(previousUrl)
-    const target = new URL(href, origin)
-    return previous.origin === target.origin && previous.pathname === target.pathname
-  } catch {
-    return false
-  }
-}
-
-function listLink(vaccine: Vaccine, district?: District): BackLink {
-  return {
-    href: resultPath(vaccine, district),
-    label: `${district ? district.name : '서울'} ${vaccine.label} 가격 목록으로 돌아가기`,
-  }
-}
-
-/** 보다가 온 가격 목록으로 돌아가는 링크. 구가 없으면 서울 전체 목록. 꼬리표가 없으면 null. */
-export function contextBackLink(context: ResultContext): BackLink | null {
-  return context.vaccine ? listLink(context.vaccine, context.district) : null
-}
-
-/**
- * 꼬리표 없이 들어왔을 때의 돌아가기 링크. 미리 만든 HTML에는 이 링크가 들어간다.
- * 이 병원의 구와, 이 병원이 보고한 첫 백신의 목록으로 보낸다. 가격이 없는 병원이면 홈으로 보낸다.
- */
-export function defaultBackLink(
-  hospital: Pick<HospitalDetail, 'sggu_cd'>,
-  prices: readonly VaccinePrice[],
-): BackLink {
-  const vaccine = prices[0]?.vaccine
-  if (!vaccine) return { href: '/', label: '처음 화면으로 돌아가기' }
-  return listLink(vaccine, districtByCode(hospital.sggu_cd))
+export function contextListPath(context: ResultContext): string | null {
+  return context.vaccine ? resultPath(context.vaccine, context.district) : null
 }
 
 /**

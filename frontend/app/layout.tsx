@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from 'next'
 import { Noto_Sans_KR, Onest } from 'next/font/google'
 import Link from 'next/link'
+import { Suspense } from 'react'
 
+import HeaderBack from '@/components/HeaderBack'
 import { SITE_NAME, siteUrl } from '@/lib/config'
 import { pageMetadata, siteVerification } from '@/lib/seo'
 
@@ -45,11 +47,15 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         {/* 앱 화면 틀(globals.css의 .app). 넓은 화면에서도 휴대폰 폭으로 가운데에 놓인다. */}
         <div className="app">
           <header className="relative border-b border-line">
-            <div className="wrap flex min-h-16 items-center">
+            <div className="wrap flex min-h-16 items-center justify-center">
               <a href="#main" className="skip-link">
                 본문으로 건너뛰기
               </a>
-              {/* 서비스 이름만 둔다. 누르면 홈(백신과 구 고르기)으로 간다. */}
+              {/* 홈이 아닌 페이지에서 왼쪽에 뒤로가기. 주소를 읽는 부품이라 미리 만들 때 막히지 않게 Suspense로 감싼다. */}
+              <Suspense fallback={null}>
+                <HeaderBack />
+              </Suspense>
+              {/* 서비스 이름만 가운데에 둔다. 누르면 홈(백신과 구 고르기)으로 간다. */}
               <Link
                 href="/"
                 className="flex min-h-12 items-center text-2xl font-extrabold tracking-tight text-accent-text"
