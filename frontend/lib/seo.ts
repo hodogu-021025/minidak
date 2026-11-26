@@ -89,8 +89,10 @@ export function pageMetadata({ title, description, path, empty = false, absolute
 export type SitemapInput = {
   /** 사이트 주소 (끝의 / 없이) */
   base: string
-  /** 데이터 기준 시각. 모든 페이지의 수정일로 쓴다. 없으면 수정일을 넣지 않는다. */
+  /** 데이터 기준 시각. 백신 알아보기를 뺀 모든 페이지의 수정일로 쓴다. 없으면 수정일을 넣지 않는다. */
   lastModified: string | null
+  /** 백신 알아보기(/guide)의 내용을 확인한 날(lib/vaccineInfo.ts의 CHECKED_ON). 가격 수집일과 상관없다. */
+  guideLastModified: string
   /** 백신별로, 가격을 보고한 병원이 있는 구의 주소 이름 */
   vaccines: { slug: string; districtSlugs: readonly string[] }[]
   /** 가격이 있는 병원 */
@@ -103,16 +105,26 @@ export type SitemapEntry = { url: string; lastModified?: string }
  * 사이트맵에 넣을 주소. 내용이 없는 페이지(가격 0건인 구, 가격이 없는 병원)는 넣지 않는다.
  * 그 페이지들은 pageMetadata의 empty로 검색 제외도 붙는다.
  */
-export function sitemapEntries({ base, lastModified, vaccines, hospitalIds }: SitemapInput): SitemapEntry[] {
+export function sitemapEntries({
+  base,
+  lastModified,
+  guideLastModified,
+  vaccines,
+  hospitalIds,
+}: SitemapInput): SitemapEntry[] {
   const paths = [
     '/',
+    '/guide',
     ...vaccines.flatMap(({ slug, districtSlugs }) => [`/${slug}`, ...districtSlugs.map((d) => `/${slug}/${d}`)]),
     ...hospitalIds.map((id) => `/hospitals/${id}`),
   ]
-  return paths.map((path) => ({
-    url: path === '/' ? `${base}/` : `${base}${path}`,
-    ...(lastModified ? { lastModified } : {}),
-  }))
+  return paths.map((path) => {
+    const modified = path === '/guide' ? guideLastModified : lastModified
+    return {
+      url: path === '/' ? `${base}/` : `${base}${path}`,
+      ...(modified ? { lastModified: modified } : {}),
+    }
+  })
 }
 
 /**

@@ -5,6 +5,7 @@ import { siteUrl } from '@/lib/config'
 import { districtOptions, latestFetchedAt } from '@/lib/picker'
 import { siteIsIndexable, sitemapEntries } from '@/lib/seo'
 import { VACCINES } from '@/lib/slugs'
+import { CHECKED_ON } from '@/lib/vaccineInfo'
 
 /**
  * /sitemap.xml. 내용이 있는 페이지만 넣는다(lib/seo.ts의 sitemapEntries).
@@ -23,6 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return sitemapEntries({
     base: siteUrl(),
     lastModified: latestFetchedAt(seoulLists.map((list) => list.fetched_at)),
+    guideLastModified: CHECKED_ON,
     vaccines: VACCINES.map((vaccine, index) => ({
       slug: vaccine.slug,
       districtSlugs: districtOptions(districtLists[index].districts)

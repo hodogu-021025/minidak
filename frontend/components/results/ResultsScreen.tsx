@@ -13,6 +13,7 @@ import { VACCINES, resultPath, type District, type Vaccine } from '@/lib/slugs'
 import DistrictSwitcher from './DistrictSwitcher'
 import HospitalList from './HospitalList'
 import PriceSummary from './PriceSummary'
+import VaccineBrief from './VaccineBrief'
 
 /**
  * 결과 화면. 구별 페이지와 서울 전체 페이지가 함께 쓴다.
@@ -127,6 +128,10 @@ export default async function ResultsScreen({ vaccine, district }: { vaccine: Va
           </div>
         </section>
       )}
+
+      <div>
+        <VaccineBrief slug={vaccine.slug} />
+      </div>
 
       <div>
         <Notice fetchedAt={fetchedAt} />

@@ -85,6 +85,9 @@ export default function VaccinePicker({ vaccines }: { vaccines: readonly Vaccine
         <p className="mt-3">
           어떤 백신을 맞을지는 병원에서 상담해 정하세요. 백신은 가격 화면에서도 바꿀 수 있습니다.
         </p>
+        <Link href="/guide" className="link inline-flex min-h-12 items-center">
+          세 백신의 효과와 부작용 알아보기
+        </Link>
       </fieldset>
 
       <section className="mt-10">

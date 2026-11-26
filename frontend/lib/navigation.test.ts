@@ -7,7 +7,8 @@ describe('머리말 뒤로가기가 가리킬 곳', () => {
     expect(headerBackHref('/', '')).toBeNull()
   })
 
-  it('결과 화면은 홈으로', () => {
+  it('결과 화면과 백신 알아보기는 홈으로', () => {
+    expect(headerBackHref('/guide', '')).toBe('/')
     expect(headerBackHref('/shingrix', '')).toBe('/')
     expect(headerBackHref('/shingrix/gangnam', '?notrack=1')).toBe('/')
   })

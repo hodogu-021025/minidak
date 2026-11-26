@@ -79,6 +79,7 @@ describe('사이트맵 주소', () => {
     const entries = sitemapEntries({
       base: 'https://minidak.kr',
       lastModified: '2026-11-16T15:52:00+09:00',
+      guideLastModified: '2026-11-26',
       vaccines: [
         { slug: 'skyzoster', districtSlugs: ['gangnam'] },
         { slug: 'zostavax', districtSlugs: [] },
@@ -87,18 +88,30 @@ describe('사이트맵 주소', () => {
     })
     expect(entries.map((e) => e.url)).toEqual([
       'https://minidak.kr/',
+      'https://minidak.kr/guide',
       'https://minidak.kr/skyzoster',
       'https://minidak.kr/skyzoster/gangnam',
       'https://minidak.kr/zostavax',
       'https://minidak.kr/hospitals/134',
       'https://minidak.kr/hospitals/46',
     ])
-    expect(entries.every((e) => e.lastModified === '2026-11-16T15:52:00+09:00')).toBe(true)
+    // 백신 알아보기는 내용을 확인한 날, 나머지는 가격 수집 시각이다.
+    expect(entries.find((e) => e.url.endsWith('/guide'))?.lastModified).toBe('2026-11-26')
+    expect(
+      entries.filter((e) => !e.url.endsWith('/guide')).every((e) => e.lastModified === '2026-11-16T15:52:00+09:00'),
+    ).toBe(true)
   })
 
   it('기준 시각이 없으면 수정일을 넣지 않는다', () => {
-    const [home] = sitemapEntries({ base: 'https://minidak.kr', lastModified: null, vaccines: [], hospitalIds: [] })
+    const [home, guide] = sitemapEntries({
+      base: 'https://minidak.kr',
+      lastModified: null,
+      guideLastModified: '2026-11-26',
+      vaccines: [],
+      hospitalIds: [],
+    })
     expect(home).toEqual({ url: 'https://minidak.kr/' })
+    expect(guide).toEqual({ url: 'https://minidak.kr/guide', lastModified: '2026-11-26' })
   })
 })
 
