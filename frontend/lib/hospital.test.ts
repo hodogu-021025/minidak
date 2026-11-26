@@ -116,6 +116,14 @@ describe('지도 주소', () => {
     expect(mapSearchQuery(hospital)).toBe('서울 강남구 광동병원')
   })
 
+  it('규칙대로 찾으면 다른 병원이 먼저 나오는 곳은 정해 둔 검색어를 쓴다', () => {
+    expect(mapSearchQuery({ name: '청병원', sido_name: '서울', sggu_name: '강동구' })).toBe(
+      '서울 강동구 청병원 올림픽로',
+    )
+    // 같은 이름이라도 다른 구이면 규칙대로 찾는다.
+    expect(mapSearchQuery({ name: '청병원', sido_name: '서울', sggu_name: '강서구' })).toBe('서울 강서구 청병원')
+  })
+
   it('검색어를 주소에 넣을 수 있게 바꾼다', () => {
     const url = mapSearchUrl({ ...hospital, name: '차&병원 100%' })
     expect(url.startsWith('https://map.kakao.com/link/search/')).toBe(true)

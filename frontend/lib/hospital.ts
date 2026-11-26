@@ -54,9 +54,19 @@ export function mapSearchName(name: string): string {
   return text.replace(/\s+/g, ' ').trim()
 }
 
+/**
+ * 아래 규칙으로 찾으면 첫 결과가 다른 병원인 곳의 검색어. 키는 '구 이름 + 보고된 병원 이름'이다.
+ * - 강동구 청병원: '서울 강동구 청병원'은 공안과병원이 먼저 나온다. 도로명을 붙이면 청병원 하나만 나온다(2026-11-26 확인).
+ * 나머지 270곳은 규칙대로 찾아 첫 결과가 그 병원임을 확인했다(2026-11-18).
+ */
+const MAP_QUERY_OVERRIDES: Readonly<Record<string, string>> = {
+  '강동구 청병원': '서울 강동구 청병원 올림픽로',
+}
+
 /** 지도 검색어. 같은 이름의 병원이 여러 구에 있어서 시도와 구를 앞에 붙인다. */
 export function mapSearchQuery(hospital: Pick<HospitalDetail, 'name' | 'sido_name' | 'sggu_name'>): string {
-  return `${hospital.sido_name} ${hospital.sggu_name} ${mapSearchName(hospital.name)}`
+  const override = MAP_QUERY_OVERRIDES[`${hospital.sggu_name} ${hospital.name}`]
+  return override ?? `${hospital.sido_name} ${hospital.sggu_name} ${mapSearchName(hospital.name)}`
 }
 
 /**
