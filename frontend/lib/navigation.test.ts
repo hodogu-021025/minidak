@@ -7,10 +7,21 @@ describe('머리말 뒤로가기가 가리킬 곳', () => {
     expect(headerBackHref('/', '')).toBeNull()
   })
 
-  it('결과 화면과 백신 알아보기는 홈으로', () => {
+  it('구 고르기와 백신 알아보기는 홈으로', () => {
+    expect(headerBackHref('/shingrix/districts', '')).toBe('/')
     expect(headerBackHref('/guide', '')).toBe('/')
-    expect(headerBackHref('/shingrix', '')).toBe('/')
-    expect(headerBackHref('/shingrix/gangnam', '?notrack=1')).toBe('/')
+  })
+
+  it('결과 화면은 그 백신의 구 고르기로', () => {
+    expect(headerBackHref('/shingrix', '')).toBe('/shingrix/districts')
+    expect(headerBackHref('/shingrix/gangnam', '?notrack=1')).toBe('/shingrix/districts')
+    expect(headerBackHref('/zostavax/seocho/', '')).toBe('/zostavax/districts')
+  })
+
+  it('없는 페이지는 홈으로', () => {
+    expect(headerBackHref('/nope', '')).toBe('/')
+    expect(headerBackHref('/shingrix/bundang', '')).toBe('/')
+    expect(headerBackHref('/shingrix/gangnam/extra', '')).toBe('/')
   })
 
   it('병원 상세는 보다가 온 목록으로', () => {

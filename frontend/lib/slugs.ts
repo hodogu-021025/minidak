@@ -77,6 +77,17 @@ export function districtByCode(code: string): District | undefined {
   return DISTRICTS.find((d) => d.code === code)
 }
 
+/**
+ * 구 고르기 페이지 주소의 마지막 부분. /싱그릭스/강남구 같은 결과 주소와 같은 자리에 오므로
+ * 구 이름(DISTRICTS의 slug)과 겹치면 안 된다(slugs.test.ts에서 확인).
+ */
+export const DISTRICT_PICKER_SEGMENT = 'districts'
+
+/** 구 고르기 페이지의 주소. 홈에서 백신을 누르면 여기로 온다. */
+export function districtPickerPath(vaccine: Pick<Vaccine, 'slug'>): string {
+  return `/${vaccine.slug}/${DISTRICT_PICKER_SEGMENT}`
+}
+
 /** 결과 페이지의 주소. 구를 빼면 서울 전체. */
 export function resultPath(vaccine: Pick<Vaccine, 'slug'>, district?: Pick<District, 'slug'>): string {
   return district ? `/${vaccine.slug}/${district.slug}` : `/${vaccine.slug}`

@@ -8,6 +8,7 @@
 import type { Metadata } from 'next'
 
 import { SITE_NAME, siteUrl } from './config'
+import { districtPickerPath } from './slugs'
 
 /**
  * 공유 미리보기 이미지. 이미지를 바꾸면 파일 이름의 버전도 올린다.
@@ -115,7 +116,11 @@ export function sitemapEntries({
   const paths = [
     '/',
     '/guide',
-    ...vaccines.flatMap(({ slug, districtSlugs }) => [`/${slug}`, ...districtSlugs.map((d) => `/${slug}/${d}`)]),
+    ...vaccines.flatMap(({ slug, districtSlugs }) => [
+      `/${slug}`,
+      districtPickerPath({ slug }),
+      ...districtSlugs.map((d) => `/${slug}/${d}`),
+    ]),
     ...hospitalIds.map((id) => `/hospitals/${id}`),
   ]
   return paths.map((path) => {

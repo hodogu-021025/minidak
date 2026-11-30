@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { countUniqueHospitals, districtOptions, latestFetchedAt, pickScrollBy, vaccineOption } from './picker'
+import { countUniqueHospitals, districtOptions, latestFetchedAt, vaccineOption } from './picker'
 import { DISTRICTS, findVaccine } from './slugs'
 
 describe('구 목록', () => {
@@ -41,8 +41,7 @@ describe('백신 선택 칸', () => {
 
   it('이름은 대응표에서, 접종 횟수는 백엔드 응답에서 가져온다', () => {
     const option = vaccineOption(findVaccine('shingrix')!, list)
-    expect(option).toMatchObject({ slug: 'shingrix', label: '싱그릭스', doses: 2 })
-    expect(option.districts).toHaveLength(25)
+    expect(option).toEqual({ slug: 'shingrix', label: '싱그릭스', doses: 2 })
   })
 })
 
@@ -73,33 +72,5 @@ describe('기준 시각', () => {
     expect(latestFetchedAt([null, '2026-11-16T15:52:00+09:00', null])).toBe('2026-11-16T15:52:00+09:00')
     expect(latestFetchedAt([null, null])).toBeNull()
     expect(latestFetchedAt([])).toBeNull()
-  })
-})
-
-describe('백신을 고른 뒤 내리기', () => {
-  it('구 목록의 첫 줄이 이미 보이면 내리지 않는다', () => {
-    expect(pickScrollBy({ choicesBottom: 300, listTop: 600, viewportHeight: 844 })).toBeNull()
-    expect(pickScrollBy({ choicesBottom: 300, listTop: 780, viewportHeight: 844 })).toBeNull()
-  })
-
-  it('구 목록이 화면 아래에 있으면 백신 칸 아래쪽이 조금 남도록 내린다', () => {
-    expect(pickScrollBy({ choicesBottom: 520, listTop: 900, viewportHeight: 844 })).toBe(520 - 48)
-  })
-
-  it('첫 줄이 반만 보여도 내린다', () => {
-    expect(pickScrollBy({ choicesBottom: 520, listTop: 800, viewportHeight: 844 })).toBe(472)
-  })
-
-  it('백신 칸 아래쪽을 남기면 구 목록이 가려질 때는 첫 줄이 보일 만큼 더 내린다', () => {
-    // 큰 글자: 백신 칸 끝에서 구 목록까지가 화면보다 길다.
-    expect(pickScrollBy({ choicesBottom: 500, listTop: 1400, viewportHeight: 640 })).toBe(1400 + 64 - 640)
-  })
-
-  it('백신 칸이 이미 화면 위로 지나갔어도 구 목록이 가려져 있으면 그만큼만 내린다', () => {
-    expect(pickScrollBy({ choicesBottom: 30, listTop: 900, viewportHeight: 844 })).toBe(900 + 64 - 844)
-  })
-
-  it('위로는 올리지 않는다', () => {
-    expect(pickScrollBy({ choicesBottom: -200, listTop: 700, viewportHeight: 844 })).toBeNull()
   })
 })

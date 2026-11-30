@@ -90,8 +90,10 @@ describe('사이트맵 주소', () => {
       'https://minidak.kr/',
       'https://minidak.kr/guide',
       'https://minidak.kr/skyzoster',
+      'https://minidak.kr/skyzoster/districts',
       'https://minidak.kr/skyzoster/gangnam',
       'https://minidak.kr/zostavax',
+      'https://minidak.kr/zostavax/districts',
       'https://minidak.kr/hospitals/134',
       'https://minidak.kr/hospitals/46',
     ])

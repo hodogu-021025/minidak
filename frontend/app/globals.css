@@ -254,9 +254,9 @@ h2 {
   }
 
   /*
-    하나만 고르는 큰 칸(홈의 백신). <label> 안에 라디오를 넣어 칸 전체를 누르게 한다.
-    고른 것은 색으로만 보인다: 고른 칸은 남색 채움, 나머지는 테두리만(.chip과 같은 규칙). 라디오 동그라미는 그리지 않는다.
-    왼쪽에 백신 이름, 오른쪽에 접종 횟수. 칸이 좁으면(큰 글자) 횟수가 이름 아래로 내려간다.
+    다음 페이지로 넘어가는 큰 칸(홈의 백신). 칸 전체가 링크다.
+    왼쪽에 백신 이름, 오른쪽에 접종 횟수와 화살표. 칸이 좁으면(큰 글자) 횟수가 이름 아래로 내려간다.
+    누른 뒤 넘어가기 전까지는 LinkPending이 칸을 덮는다(그래서 position: relative).
   */
   .choice {
     position: relative;
@@ -284,23 +284,6 @@ h2 {
       border-color: var(--color-ink);
       transition-duration: 150ms;
     }
-  }
-  .choice:has(input:checked) {
-    background: var(--color-ink);
-    border-color: var(--color-ink);
-    color: var(--color-bg);
-  }
-  /*
-    라디오는 모양만 지우고 칸 전체를 덮는다. 누르는 것도 초점 테두리도 라디오가 직접 받는다
-    (초점 테두리는 맨 위의 :focus-visible 규칙).
-  */
-  .choice > input {
-    appearance: none;
-    position: absolute;
-    inset: -1px;
-    margin: 0;
-    border-radius: inherit;
-    cursor: pointer;
   }
 
   /*
@@ -448,8 +431,7 @@ h2 {
 */
 @media (forced-colors: active) {
   .chip[aria-pressed="true"],
-  .chip[aria-current="page"],
-  .choice:has(input:checked) {
+  .chip[aria-current="page"] {
     outline: 3px solid Highlight;
     outline-offset: -3px;
   }

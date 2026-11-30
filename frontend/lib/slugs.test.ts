@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import {
   DISTRICTS,
+  DISTRICT_PICKER_SEGMENT,
   VACCINES,
   districtByCode,
+  districtPickerPath,
   findDistrict,
   findVaccine,
   resultPath,
@@ -66,6 +68,7 @@ describe('결과 주소', () => {
     const vaccine = findVaccine('shingrix')!
     expect(resultPath(vaccine, findDistrict('gangnam'))).toBe('/shingrix/gangnam')
     expect(resultPath(vaccine)).toBe('/shingrix')
+    expect(districtPickerPath(vaccine)).toBe('/shingrix/districts')
   })
 })
 
@@ -82,5 +85,11 @@ describe('다른 주소와 겹침', () => {
     reserved.push('api', '_next')
 
     for (const vaccine of VACCINES) expect(reserved).not.toContain(vaccine.slug)
+  })
+})
+
+describe('구 고르기 주소', () => {
+  it('구 이름과 겹치지 않는다', () => {
+    expect(DISTRICTS.map((district) => district.slug)).not.toContain(DISTRICT_PICKER_SEGMENT)
   })
 })

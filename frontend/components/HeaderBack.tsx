@@ -19,6 +19,8 @@ const BACK_SETTLE_MS = 32
  * - 이 탭에서 바로 앞 페이지가 이 사이트이면 브라우저의 뒤로 가기로 동작한다. 보던 자리와 고른 칸이 그대로 돌아온다.
  *   이때 지금 본문이 오른쪽으로 빠지고 앞 페이지가 왼쪽에서 돌아오도록 직접 민다(slideBack).
  * - 앞 페이지가 없거나 다른 사이트이면(공유 링크, 검색 결과로 들어옴) 한 단계 위 페이지로 간다(headerBackHref).
+ *   이때 방문 기록을 쌓지 않고 지금 칸을 바꾼다(replace). 쌓으면 위 페이지에서 ‹를 다시 누를 때
+ *   방금 떠난 페이지가 "앞 페이지"가 되어 그리로 되돌아간다(결과 → 구 고르기 → 다시 결과).
  *   이 이동에는 'nav-back' 종류를 붙여 같은 방향으로 밀린다(PageTransition). 스크립트가 없을 때도 이 링크로 동작한다.
  *
  * 병원 상세의 한 단계 위는 주소의 꼬리표(?item=&sggu=)로 정해지는데, 미리 만든 HTML에서는 꼬리표를 모른다.
@@ -106,7 +108,14 @@ function BackButton({ href }: { href: string }) {
   }
 
   return (
-    <Link href={href} onClick={onClick} transitionTypes={NAV_BACK} aria-label="뒤로 가기" className="header-back">
+    <Link
+      href={href}
+      onClick={onClick}
+      replace
+      transitionTypes={NAV_BACK}
+      aria-label="뒤로 가기"
+      className="header-back"
+    >
       <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28">
         <path
           d="M15 5l-7 7 7 7"

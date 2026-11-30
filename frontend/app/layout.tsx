@@ -58,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
               <Suspense fallback={null}>
                 <HeaderBack />
               </Suspense>
-              {/* 서비스 이름만 가운데에 둔다. 누르면 홈(백신과 구 고르기)으로 간다. */}
+              {/* 서비스 이름만 가운데에 둔다. 누르면 홈(백신 고르기)으로 간다. */}
               <Link
                 href="/"
                 className="flex min-h-12 items-center text-2xl font-extrabold tracking-tight text-accent-text"

@@ -22,7 +22,7 @@ export const metadata: Metadata = pageMetadata({
 })
 
 /**
- * 홈. 백신과 구를 골라 결과 화면으로 보낸다. 가격은 여기서 보여주지 않는다.
+ * 홈. 백신을 고르면 그 백신의 구 고르기로 보낸다(홈 → 구 고르기 → 결과). 가격은 여기서 보여주지 않는다.
  * 한 단으로 제목 → 고르는 칸 → 알아둘 점 순으로 쌓인다.
  */
 export default async function Home() {
