@@ -8,7 +8,8 @@ services:
       POSTGRES_PASSWORD: minidak
     ports:
       # 이 컴퓨터에서만 접속할 수 있게 한다. 같은 네트워크의 다른 기기에는 열지 않는다.
-      - "127.0.0.1:5432:5432"
+      # 바깥 포트는 5434다. PostgreSQL 기본값(5432)은 다른 프로젝트의 DB와 겹치기 쉬워서 피한다.
+      - "127.0.0.1:5434:5432"
     volumes:
       - minidak_pgdata:/var/lib/postgresql/data
     healthcheck:

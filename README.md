@@ -87,6 +87,8 @@ Python 3.14, Docker가 필요하다.
 docker compose up -d
 ```
 
+DB는 `127.0.0.1:5434`에 뜬다. PostgreSQL 기본 포트(5432)는 다른 프로젝트의 DB와 겹치기 쉬워서 쓰지 않는다. 예전에 5432로 받아 둔 `backend/.env`가 있으면 `DATABASE_URL`의 포트를 5434로 고친다.
+
 ```bash
 cd backend
 python -m venv .venv
