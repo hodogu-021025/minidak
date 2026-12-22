@@ -151,7 +151,8 @@ export const VACCINE_INFO: readonly VaccineInfo[] = [
 export const COMMON_NOTES: readonly string[] = [
   '어떤 백신도 대상포진을 100% 막지는 못합니다.',
   '대한감염학회는 2023년 권고에서 50세 이상에게 재조합 백신(싱그릭스)을 우선 권고했습니다. 그전에는 60세 이상에게 생백신을 권고했습니다.',
-  '대상포진을 앓은 적이 있어도 맞을 수 있습니다. 앓고 있을 때는 낫고 나서 맞습니다.',
+  '대상포진을 앓은 적이 있어도 맞을 수 있습니다. 대한감염학회는 앓은 직후보다 1년 이상 지나서 맞는 것을 고려하라고 권고합니다.',
+  '대한감염학회와 질병관리청 기준으로, 생백신을 맞은 적이 있으면 보통 5년쯤 지나 재조합 백신을 맞을 수 있고, 생백신을 맞은 지 2개월 안에는 권고하지 않습니다.',
   '국가예방접종이 아니어서 보통 본인이 부담합니다. 지역에 따라 보건소 지원이 있을 수 있으니 사는 곳 보건소에 확인하세요.',
 ]
 
@@ -161,7 +162,7 @@ export const COMMON_SOURCES: readonly Source[] = [
     url: 'https://nip.kdca.go.kr/irhp/infm/goVcntInfo.do?menuCd=1117&menuLv=1',
   },
   {
-    name: '대한내과학회지: 대한감염학회 성인 예방접종 권고 개정',
+    name: '대한내과학회지: 유전자 재조합 대상포진 백신 무엇이 다를까?(2024)',
     url: 'https://ekjm.org/journal/view.php?number=25899',
   },
 ]
