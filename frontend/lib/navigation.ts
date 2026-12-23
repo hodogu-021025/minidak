@@ -46,6 +46,45 @@ export function isSameSite(previousUrl: string | null, origin: string): boolean 
   }
 }
 
+/** 방문 기록의 한 칸(history.state)에 적어 두는 순서 값의 이름. */
+const DEPTH_KEY = 'minidakDepth'
+
+/** 방문 기록에서 쓰는 부분만. 테스트에서는 가짜 기록을 넣는다. */
+type EntryHistory = Pick<History, 'state' | 'pushState' | 'replaceState'>
+
+const watched = new WeakSet<EntryHistory>()
+
+/** 지금 칸이 이 사이트 안에서 몇 번째인지. 처음 들어온 칸이거나 적힌 값이 없으면 0. */
+export function historyDepth(history: Pick<History, 'state'>): number {
+  const depth: unknown = history.state?.[DEPTH_KEY]
+  return typeof depth === 'number' ? depth : 0
+}
+
+/**
+ * Navigation API가 없는 브라우저(Safari 26.2 전, Firefox 147 전)에서 앞 페이지가 이 사이트인지 알기 위한 표시.
+ * 칸을 쌓을 때(pushState)마다 순서를 1씩 늘려 그 칸에 적고, 칸을 바꿀 때(replaceState)는 그대로 둔다.
+ * 값이 칸에 붙어 있어서 뒤로 가거나 새로고침해도, 다른 사이트에 갔다가 돌아와도 맞는다.
+ */
+export function watchHistoryDepth(history: EntryHistory): void {
+  if (watched.has(history)) return
+  watched.add(history)
+  const push = history.pushState.bind(history)
+  const replace = history.replaceState.bind(history)
+  history.pushState = (state, unused, url) => push({ ...state, [DEPTH_KEY]: historyDepth(history) + 1 }, unused, url)
+  history.replaceState = (state, unused, url) => replace({ ...state, [DEPTH_KEY]: historyDepth(history) }, unused, url)
+}
+
+/** 이 브라우저가 앞 페이지의 주소를 알려 주는지(Navigation API). */
+export function hasNavigationApi(): boolean {
+  return Boolean((window as Window & { navigation?: NavigationHistory }).navigation)
+}
+
+/** 이 탭에서 바로 앞 페이지가 이 사이트의 페이지인지. 브라우저에서만 부른다. */
+export function cameFromThisSite(): boolean {
+  if (hasNavigationApi()) return isSameSite(previousPageUrl(), window.location.origin)
+  return historyDepth(window.history) > 0
+}
+
 /**
  * 페이지 전환 종류(components/PageTransition). 링크의 transitionTypes에 붙인다.
  * - NAV_BACK: 한 단계 위로 돌아가는 이동. 왼쪽에서 돌아온다.

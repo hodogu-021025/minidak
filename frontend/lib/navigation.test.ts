@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { headerBackHref, isSameSite } from './navigation'
+import { headerBackHref, historyDepth, isSameSite, watchHistoryDepth } from './navigation'
 
 describe('머리말 뒤로가기가 가리킬 곳', () => {
   it('홈에는 버튼이 없다', () => {
@@ -50,5 +50,59 @@ describe('앞 페이지가 이 사이트인지', () => {
     expect(isSameSite('https://search.example/?q=대상포진', origin)).toBe(false)
     expect(isSameSite(null, origin)).toBe(false)
     expect(isSameSite('not a url', origin)).toBe(false)
+  })
+})
+
+describe('방문 기록에 적는 순서 (Navigation API가 없는 브라우저)', () => {
+  /** 칸을 쌓고 바꾸고 옮겨 다닐 수 있는 가짜 방문 기록. */
+  function fakeHistory(first: unknown = null) {
+    const entries: unknown[] = [first]
+    let at = 0
+    return {
+      get state() {
+        return entries[at]
+      },
+      pushState(state: unknown) {
+        entries.splice(++at, entries.length, state)
+      },
+      replaceState(state: unknown) {
+        entries[at] = state
+      },
+      go(delta: number) {
+        at += delta
+      },
+    }
+  }
+
+  it('처음 들어온 칸은 0이고, 쌓을 때마다 늘고, 바꿀 때는 그대로다', () => {
+    const history = fakeHistory()
+    watchHistoryDepth(history)
+    expect(historyDepth(history)).toBe(0)
+    history.replaceState({ a: 1 })
+    expect(historyDepth(history)).toBe(0)
+    history.pushState({ b: 1 })
+    expect(historyDepth(history)).toBe(1)
+    history.replaceState({ c: 1 })
+    expect(historyDepth(history)).toBe(1)
+    expect(history.state).toMatchObject({ c: 1 })
+  })
+
+  it('뒤로 간 칸의 값으로 돌아오고, 거기서 다시 쌓으면 이어진다', () => {
+    const history = fakeHistory()
+    watchHistoryDepth(history)
+    history.pushState(null)
+    history.pushState(null)
+    history.go(-2)
+    expect(historyDepth(history)).toBe(0)
+    history.pushState(null)
+    expect(historyDepth(history)).toBe(1)
+  })
+
+  it('두 번 붙여도 한 번만 센다', () => {
+    const history = fakeHistory()
+    watchHistoryDepth(history)
+    watchHistoryDepth(history)
+    history.pushState(null)
+    expect(historyDepth(history)).toBe(1)
   })
 })

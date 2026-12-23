@@ -538,6 +538,20 @@ h2 {
   animation: var(--page-duration) var(--page-ease) both page-pop-out;
 }
 
+/* 뒤로 가는 중에 React가 앞 페이지를 새로 붙이면(새로고침한 뒤 등) 새 페이지용 이름이 붙는다. 방향만 뒤로가기로 바꾼다. */
+:root[data-nav]::view-transition-group(.page-enter) {
+  z-index: 1;
+}
+:root[data-nav]::view-transition-group(.page-exit) {
+  z-index: 2;
+}
+:root[data-nav]::view-transition-new(.page-enter) {
+  animation: var(--page-duration) var(--page-ease) both page-pop-in;
+}
+:root[data-nav]::view-transition-old(.page-exit) {
+  animation: var(--page-duration) var(--page-ease) both page-pop-out;
+}
+
 /* 'nav-switch' 종류(결과 화면에서 백신이나 구만 바꾸기): 이전 내용은 바로 지우고, 새 내용이 살짝 흐렸다가 또렷해진다. */
 ::view-transition-old(.page-switch) {
   display: none;
