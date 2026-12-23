@@ -1,6 +1,6 @@
 # minidak frontend
 
-Next.js 16.4 (App Router, Cache Components) + TypeScript + Tailwind CSS.
+Next.js 16.5 (App Router, Cache Components) + TypeScript + Tailwind CSS.
 
 이 버전은 예전 Next.js와 캐시·라우팅 규칙이 다르다. 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 해당 문서를 확인한다 (`AGENTS.md` 참고).
 
