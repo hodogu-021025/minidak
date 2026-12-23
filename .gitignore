@@ -16,5 +16,8 @@ node_modules/
 # 개인 작업 문서 (저장소에 올리지 않는다)
 PLAN.md
 
+# 로컬 DB 백업
+backups/
+
 # 기타
 .DS_Store
