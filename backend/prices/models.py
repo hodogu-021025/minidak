@@ -113,6 +113,7 @@ class Event(models.Model):
         VIEW_HOME = 'view_home', '홈 화면 조회'
         VIEW_RESULTS = 'view_results', '결과 화면 조회'
         VIEW_HOSPITAL = 'view_hospital', '병원 상세 조회'
+        VIEW_GUIDE = 'view_guide', '백신 알아보기 조회'
         CLICK_MAP = 'click_map', '지도 보기 클릭'
         CLICK_CALL = 'click_call', '전화 걸기 클릭'
         CLICK_HOMEPAGE = 'click_homepage', '홈페이지 클릭'

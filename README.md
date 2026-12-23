@@ -27,7 +27,7 @@
 |---|---|
 | 병원 | 가격을 보고한 서울 병원급 270곳. DB에는 271곳(주소·좌표 271곳, 전화번호 270곳, 홈페이지 248곳) |
 | 가격 | 스카이조스터 131곳, 조스타박스 91곳, 싱그릭스 202곳 |
-| 테스트 | 백엔드 107개 (Django), 프론트엔드 157개 (Vitest) |
+| 테스트 | 백엔드 108개 (Django), 프론트엔드 160개 (Vitest) |
 
 ## 현재 상태
 
@@ -164,7 +164,7 @@ npm run dev
 ```json
 {
   "visitor_id": "브라우저에 저장한 UUID (필수)",
-  "kind": "view_home | view_results | view_hospital | click_map | click_call | click_homepage",
+  "kind": "view_home | view_results | view_hospital | view_guide | click_map | click_call | click_homepage",
   "item": "백신 코드 (결과 화면 조회에 필수)",
   "hospital": "병원 id (병원 상세 조회와 클릭에 필수)",
   "sggu": "구 코드",
@@ -173,7 +173,7 @@ npm run dev
 }
 ```
 
-선택 값은 빼거나 `null`이나 빈 문자열로 보내도 된다. `view_home`은 방문 ID와 종류만 있으면 된다.
+선택 값은 빼거나 `null`이나 빈 문자열로 보내도 된다. `view_home`과 `view_guide`는 방문 ID와 종류만 있으면 된다.
 
 **핵심 지표:** 결과 화면을 본 방문자(`view_results`) 중 행동 버튼(`click_*`)을 하나라도 누른 방문자의 비율. 방문 ID의 집합끼리 비교해서 구한다. "홈 → 결과 → 클릭" 순서로 단계마다 나누면 틀린다: 결과 화면 주소를 직접 공유하면 홈을 거치지 않는 방문자가 많다.
 

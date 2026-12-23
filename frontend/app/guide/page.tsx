@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import PageTransition from '@/components/PageTransition'
+import TrackView from '@/components/TrackView'
 import { pageMetadata } from '@/lib/seo'
 import { resultPath } from '@/lib/slugs'
 import {
@@ -24,6 +25,8 @@ export const metadata: Metadata = pageMetadata({
 /**
  * 백신 알아보기. 세 백신의 효과, 부작용, 맞으면 안 되는 사람을 식약처 허가사항으로 정리한다(lib/vaccineInfo.ts).
  * 한눈에 보기 → 백신별 자세히 → 공통 안내 → 출처 순으로 쌓인다. 백신 순서는 다른 화면과 같은 가나다순이다.
+ * 한눈에 보기의 "자세히 보기"는 그 백신 칸으로 내려간다. 주소(/guide#shingrix)로 바로 열 수도 있다.
+ * 내려갈 때 방문 기록을 쌓지 않는다(replace). 쌓으면 머리말 뒤로가기가 앞 페이지가 아니라 이 페이지 맨 위로 간다.
  * 어떤 백신을 권하지 않는다. 맨 위와 백신마다 의사와 상담하라는 문장을 둔다.
  */
 export default function GuidePage() {
@@ -55,6 +58,9 @@ export default function GuidePage() {
                   <dt className="text-muted">면역저하자</dt>
                   <dd>{info.immunocompromised}</dd>
                 </dl>
+                <Link href={`#${info.slug}`} replace className="link mt-1 inline-flex min-h-12 items-center">
+                  {info.label} 자세히 보기
+                </Link>
               </li>
             ))}
           </ul>
@@ -81,13 +87,15 @@ export default function GuidePage() {
           </ul>
         </section>
       </div>
+      <TrackView event={{ kind: 'view_guide' }} />
     </PageTransition>
   )
 }
 
 function VaccineSection({ info }: { info: VaccineInfo }) {
   return (
-    <section>
+    // 고정 id는 이 페이지에만 있는 이름이라 숨은 화면과 겹치지 않는다(frontend/README.md의 "고정된 id" 참고).
+    <section id={info.slug} className="scroll-mt-6">
       <h2 className="text-2xl font-medium tracking-tight">{info.label}</h2>
       <p className="mt-1 text-muted">
         {info.kind} · {info.maker}

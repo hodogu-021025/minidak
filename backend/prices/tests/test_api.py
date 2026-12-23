@@ -278,6 +278,14 @@ class EventCreateTests(ApiTestBase):
         self.assertEqual((event.kind, event.source), ('view_home', 'naver'))
         self.assertEqual((event.item, event.hospital, event.sggu_cd), (None, None, ''))
 
+    def test_guide_view_needs_only_visitor_and_kind(self):
+        # 백신 알아보기는 세 백신을 한 페이지에서 다루므로 백신을 정하지 않는다.
+        response = self.post(kind='view_guide', item=None)
+
+        self.assertEqual(response.status_code, 204)
+        event = Event.objects.get()
+        self.assertEqual((event.kind, event.item, event.hospital), ('view_guide', None, None))
+
     def test_null_optional_fields_are_saved_as_blank(self):
         response = self.post(
             kind='click_map', hospital=self.hospital.id, item=None,

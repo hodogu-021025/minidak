@@ -13,6 +13,7 @@ export type EventKind =
   | 'view_home'
   | 'view_results'
   | 'view_hospital'
+  | 'view_guide'
   | 'click_map'
   | 'click_call'
   | 'click_homepage'
