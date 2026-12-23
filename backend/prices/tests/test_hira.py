@@ -276,16 +276,23 @@ class FetchHospitalInfoTests(SimpleTestCase):
     def test_retries_busy_server(self):
         session = mock.Mock()
         session.get.side_effect = [response(busy_xml()), response(page_xml([info_xml('A')], total=1))]
-        rows = hira.fetch_hospital_info('key', '110000', '21', session=session)
+        with self.assertLogs('prices.hira', 'WARNING') as logs:
+            rows = hira.fetch_hospital_info('key', '110000', '21', session=session)
         self.assertEqual([r.ykiho for r in rows], ['A'])
         self.assertEqual(session.get.call_count, 2)
+        self.assertIn('5초 뒤에 다시 받음', logs.output[0])
 
     def test_gives_up_when_busy_keeps_coming(self):
         session = mock.Mock()
         session.get.return_value = response(busy_xml())
-        with self.assertRaisesMessage(hira.HiraError, 'resultCode=99'):
+        with (
+            self.assertLogs('prices.hira', 'WARNING'),
+            self.assertRaisesMessage(hira.HiraError, 'resultCode=99'),
+        ):
             hira.fetch_hospital_info('key', '110000', '21', session=session)
         self.assertEqual(session.get.call_count, len(hira.BUSY_RETRY_DELAYS) + 1)
+        # 몇 분 동안 바쁜 경우까지 기다린다.
+        self.assertGreaterEqual(sum(call.args[0] for call in self.sleep.call_args_list), 180)
 
     def test_other_error_codes_are_not_retried(self):
         session = mock.Mock()

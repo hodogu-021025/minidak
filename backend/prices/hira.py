@@ -6,6 +6,7 @@
 아닌 객체로 오고 코드 값이 숫자로 바뀌어서, 값이 항상 문자열인 XML이 다루기 쉽다.
 """
 
+import logging
 import re
 import time
 import xml.etree.ElementTree as ET
@@ -14,6 +15,8 @@ from datetime import date, datetime
 from urllib.parse import urlsplit
 
 import requests
+
+logger = logging.getLogger(__name__)
 
 BASE_URL = 'https://apis.data.go.kr/B551182/nonPaymentDamtInfoService'
 # 병원정보서비스. 안내 페이지: https://www.data.go.kr/data/15001698/openapi.do
@@ -42,7 +45,8 @@ class HiraBusyError(HiraError):
 
 
 BUSY_RESULT_CODE = '99'
-BUSY_RETRY_DELAYS = (5, 15, 30)
+# 대개 몇 초면 풀리지만 몇 분 가기도 한다(2026-12-23: 50초를 기다려도 안 되다가 몇 분 뒤에 받음).
+BUSY_RETRY_DELAYS = (5, 15, 30, 60, 120)
 
 
 @dataclass(frozen=True)
@@ -107,6 +111,8 @@ def _fetch_page(session, operation, params, parse, base_url=BASE_URL):
         except HiraBusyError:
             if delay is None:
                 raise
+            # 오래 기다리는 동안 멈춘 것처럼 보이지 않게 알린다.
+            logger.warning('심평원 서버가 바쁨. %d초 뒤에 다시 받음', delay)
             time.sleep(delay)
 
 
